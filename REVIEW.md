@@ -8,7 +8,7 @@ metadata sources; the published package has zero direct dependencies.
 Reserve 🔴 Important for findings that would break behavior, leak data, or break a consumer:
 incorrect logic with a concrete trigger, markup built from a string, a silent rename or
 removed alias, a hand edit to generated code, or a drawing that is not an original Bymax
-work. Wording, naming and refactoring suggestions are Nit at most, except under
+work (brand marks and country flags excepted). Wording, naming and refactoring suggestions are Nit at most, except under
 "Escalations".
 
 ## Escalations
@@ -23,8 +23,8 @@ Treat these as 🔴 Important even though they look stylistic:
   a widened ignore glob, or a React import or `lib` entry added to `src/meta/`.
 - Hardcoded credentials, tokens or keys, anywhere.
 - `--no-verify` or `--skip-checks` added to a script, hook or workflow.
-- A pull request that adds or changes an SVG under `icons/` (brand marks excepted) without
-  the checked box "This drawing is an original Bymax work." in its description.
+- A pull request that adds or changes an SVG under `icons/` (`icons/brands/` and
+  `icons/flags/` excepted) without the checked box "This drawing is an original Bymax work." in its description.
 
 ## Always check
 
@@ -37,7 +37,9 @@ Treat these as 🔴 Important even though they look stylistic:
   with no `transform`, `style`, `id`, `class`, `filter`, `<use>`, gradient or mask.
 - A drawing reproducing the construction of a known open-source icon (Lucide, Tabler,
   Phosphor, Heroicons) is a finding with the two named; primitive glyphs (plus, close,
-  chevrons, arrows) may coincide. A pasted, traced or modified third-party path never passes.
+  chevrons, arrows) may coincide. Outside brand marks and country flags, a pasted, traced
+  or modified third-party path never passes. A flag keeps the path data of the pinned
+  `country-flag-icons` version byte for byte, so its geometry being third-party is by design.
 - An icon renamed without its old name kept as a deprecated alias with
   `toBeRemovedInVersion`, or a removed alias, is a breaking change shipped silently.
 - A brand mark is the owner's geometry, filled, monochrome `currentColor`, with `source`,
