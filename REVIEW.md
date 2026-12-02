@@ -23,8 +23,8 @@ Treat these as 🔴 Important even though they look stylistic:
   a widened ignore glob, or a React import or `lib` entry added to `src/meta/`.
 - Hardcoded credentials, tokens or keys, anywhere.
 - `--no-verify` or `--skip-checks` added to a script, hook or workflow.
-- A pull request that adds or changes an SVG under `icons/` (`icons/brands/` and
-  `icons/flags/` excepted) without the checked box "This drawing is an original Bymax work." in its description.
+- A pull request that adds or changes an SVG under `icons/` (`icons/brands/` excepted)
+  without the checked box "This drawing is an original Bymax work." in its description.
 
 ## Always check
 
@@ -69,6 +69,7 @@ findings only. Lead the summary with the finding counts per severity.
 ## Do not report
 
 - Anything CI already enforces: lint, formatting, type errors, coverage, mutation score.
-- Generated files, `pnpm-lock.yaml`, vendored code and build output.
+- The style of generated files (a hand edit to one is covered above), `pnpm-lock.yaml`,
+  vendored code and build output.
 - A commit's author or committer identity; it is not text the diff introduces.
 - Missing test coverage, which a separate gate measures at 100%.
