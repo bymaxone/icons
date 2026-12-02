@@ -45,7 +45,7 @@ Treat these as 🔴 Important even though they look stylistic:
   brand name outside `icons/brands/` is a finding.
 - A change to `README.md`, `CHANGELOG.md` or `TRADEMARKS.md` ships in the package, so it
   needs a version bump and a `## [x.y.z]` CHANGELOG section in the same pull request.
-- No new direct dependency: `"dependencies"` stays empty and `react` is the only peer.
+- No new direct dependency: `"dependencies"` stays empty and `react` is the only required peer (`react-native-svg` is an optional peer).
 - Everything published is English: code, comments, JSDoc, tests, errors, docs, commit and
   pull request text. No text attributes authorship to an AI tool.
 - A claim in a finding about a library cites the file read in this tree, with file and line.
