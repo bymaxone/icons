@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/icon.schema.json",
+  "label": "Trail running",
+  "tags": ["trail", "running", "runner", "mountain"],
+  "categories": ["health", "maps"],
+  "useCases": [
+    "Tracks a trail run",
+    "Marks a mountain running route",
+    "Filled: selected trail run"
+  ],
+  "variants": ["line", "filled"],
+  "opticalSizes": [24],
+  "since": "1.0.10"
+}

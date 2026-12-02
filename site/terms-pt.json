@@ -1548,6 +1548,8 @@
   "trademark": ["marca registrada", "tm", "marca"],
   "traffic-cone": ["cone de trânsito", "obra na pista", "atenção"],
   "traffic-light": ["semáforo", "sinal de trânsito", "farol de trânsito"],
+  "trail-run": ["corrida em trilha", "corrida de montanha"],
+  "trail-walk": ["caminhada em trilha", "trilha a pé"],
   "train": ["trem", "metrô", "ferrovia"],
   "tram": ["bonde", "vlt", "transporte"],
   "transition": ["transição", "efeito de passagem", "fusão", "corte entre cenas"],

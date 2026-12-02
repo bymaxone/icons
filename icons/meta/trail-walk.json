@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/icon.schema.json",
+  "label": "Trail walking",
+  "tags": ["trail", "walking", "hiking", "mountain", "hiker"],
+  "categories": ["health", "maps"],
+  "useCases": [
+    "Marks a hiking route",
+    "Selects a trail walking activity",
+    "Filled: selected hiking route"
+  ],
+  "variants": ["line", "filled"],
+  "opticalSizes": [24],
+  "since": "1.0.10"
+}
