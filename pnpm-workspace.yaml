@@ -68,8 +68,7 @@ overrides:
   #
   # GHSA-cf2h-pxjq-68xw (high, quadratic compile time in 11.0.0 to 11.0.6),
   # GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (moderate), all fixed in 11.0.8.
-  # The floor is 11.0.9, the version this lockfile already resolves for the
-  # callers that were not pinned to an older one.
+  # The floor sits above 11.0.8 so that no range admits a release inside an advisory.
   'minimatch@9': '^11.0.9'
   'minimatch@10': '^11.0.9'
   'minimatch@11': '^11.0.9'
