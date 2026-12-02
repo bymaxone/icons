@@ -57,7 +57,9 @@ Treat these as 🔴 Important even though they look stylistic:
 - Do not propose a major version bump for a breaking change, and do not assert strict
   SemVer: the `CHANGELOG.md` entry is the compatibility contract.
 - Do not propose pinning `bymaxone/.github` reusable workflows to a SHA; third-party actions
-  are pinned by SHA.
+  are pinned by SHA. The one exception is `agents-sync.yml`: it is handed the sync App's
+  private key, so its caller pins it to a release commit; do not propose moving it back to
+  `@v1`.
 - Do not report the pull request template as drift from other libraries.
 
 ## Cap the nits
