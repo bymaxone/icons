@@ -1516,6 +1516,10 @@
       "pairs": ["0-1", "0-2", "0-3", "1-2", "2-3"],
       "why": "At 16 px the nearest ink pixels in the reference are 0.72, 1.08, 0.72, 0.45, 0.45 px apart for these pairs, respectively. Preserve the spacing of the traffic-light drawing."
     },
+    "trail-run": {
+      "pairs": ["0-1"],
+      "why": "The head and torso preserve the spacing of the running figure. Their antialiased edges meet at 16 px while the mountain stays separate."
+    },
     "train": {
       "pairs": ["0-1", "0-2", "0-3", "1-2", "1-3"],
       "why": "At 16 px the nearest ink pixels in the reference are 0.67, 0.75, 0.75, 0.75, 0.75 px apart for these pairs, respectively. Preserve the spacing of the train drawing."
