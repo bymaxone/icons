@@ -25,13 +25,15 @@
  *
  * Usage:
  *   pnpm build && node scripts/dogfood-smoke-test.mjs
+ *
+ * With `PACKAGE_TARBALL` set, that tarball is checked and installed instead of a fresh pack.
  */
 
 import { existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { execSync, spawnSync } from 'node:child_process'
+import { execFileSync, execSync, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
 import { describeFailure, runProbe } from './consumer-probe.mjs'
@@ -211,7 +213,19 @@ function checkNativeNamedExports() {
   }
 }
 
+function listTarball(tarballPath) {
+  const listing = execFileSync('tar', ['-tzf', tarballPath], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024
+  })
+  // npm puts every entry under `package/`.
+  const entries = listing.split('\n').filter(Boolean)
+  return { tarballPath, files: entries.map((entry) => ({ path: entry.replace(/^package\//, '') })) }
+}
+
 function packTarball() {
+  const given = process.env['PACKAGE_TARBALL']
+  if (given) return listTarball(resolve(given))
   packOutDir = mkdtempSync(join(tmpdir(), 'dogfood-pack-'))
   const packJson = execSync(`npm pack --json --pack-destination "${packOutDir}"`, {
     cwd: ROOT,
@@ -224,7 +238,7 @@ function packTarball() {
 }
 
 function checkTarballContents(files) {
-  section('4. Tarball contents (npm pack)')
+  section('4. Tarball contents')
   const unexpectedFiles = files
     .map((f) => f.path)
     .filter((f) => !ALLOWED_TARBALL_PATHS.some((prefix) => f === prefix || f.startsWith(prefix)))

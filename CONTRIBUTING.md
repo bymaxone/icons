@@ -179,9 +179,10 @@ Go-live is a deliberate, manual sequence performed by a maintainer:
 
 3. **Merge, then tag from `main`.** Squash-merge the release PR, then push an
    annotated `vX.Y.Z` tag matching the manifest version. The tag push triggers
-   `release.yml`, which waits for approval in the `npm-publish` environment,
-   verifies the tag against `package.json`, re-runs the release gates, and
-   publishes with provenance.
+   `release.yml`: its `build` job verifies the tag against `package.json`,
+   re-runs the release gates and packs one tarball; its `publish` job waits for
+   approval in the `npm-publish` environment, checks that tarball's sha256 and
+   publishes it with provenance.
 4. **Post-publish verification.** Compare the published tarball against a local
    pack, under distinct filenames: `npm pack @bymax-one/icons@<version>` and
    `npm pack` from the repository, then `diff -r` the unpacked trees. Then install
