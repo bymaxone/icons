@@ -58,7 +58,7 @@ Both applications install the packed 1.0.0 tarball of this branch with `npm inst
 
 `publish`, in the `npm-publish` environment, with `contents: write` and `id-token: write`, a 10-minute limit, no checkout and no install:
 
-1. It refuses a commit that is not on the default branch, a tag that is not ahead of the previous release, and a version below the highest on npm.
+1. It refuses a commit off the default branch or not ahead of the previous release, and an unpublished version below the highest on npm.
 2. It downloads the artifact and checks the tarball against the sha256 `build` reported.
 3. It publishes that file with `npm publish --provenance --access public`, skipping a version npm already has, and creates the GitHub Release when it is missing.
 
