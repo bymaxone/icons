@@ -18,6 +18,7 @@ The date of a section is the day the release was prepared, not the day the versi
 ### Changed
 
 - The README shows the OpenSSF Best Practices badge.
+- The repository pins the `agents-sync` workflow to a release commit.
 - The package code is the same as in 1.0.10.
 
 ## [1.0.10] - 2026-12-02

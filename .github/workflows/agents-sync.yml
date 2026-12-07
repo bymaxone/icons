@@ -23,9 +23,9 @@ permissions:
 
 jobs:
   sync:
-    # Referenced by the moving alias rather than pinned, which is the convention
-    # for first-party reusables and the rule the shared block itself states.
-    uses: bymaxone/.github/.github/workflows/agents-sync.yml@v1
+    # Pinned to a release commit, unlike the other first-party reusables: this one
+    # is handed the sync App's private key.
+    uses: bymaxone/.github/.github/workflows/agents-sync.yml@518cb370aa6f49798c5cf0c73ec5995b5a8e7fe8 # v1.23.3
     permissions:
       contents: write
       pull-requests: write
