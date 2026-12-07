@@ -280,7 +280,7 @@ jobs:
               exit 1
             fi
           fi
-          # A version already on npm is the re-run of rule 4, handled by the publish step.
+          # A version already on npm is a re-run of this release, handled by the publish step.
           if npm view "$PACKAGE_NAME@$VERSION" version >/dev/null 2>&1; then
             echo "This version is already on npm."
             exit 0
