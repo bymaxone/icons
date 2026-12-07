@@ -168,13 +168,13 @@ jobs:
         # `engines` is the floor a consumer needs, not the version the tooling runs on. The gate
         # that loads every subpath and renders every component runs again on it, on the build
         # above, so a language feature or a Node API newer than the floor fails here.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20.9.0
           package-manager-cache: false
       - run: node scripts/check-consumer-runtime.mjs
       - name: Consumer runtime on the Node in between
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           package-manager-cache: false

@@ -13,6 +13,14 @@ The date of a section is the day the release was prepared, not the day the versi
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-07
+
+### Changed
+
+- The README shows the OpenSSF Best Practices badge.
+- The repository pins the `agents-sync` workflow to a release commit.
+- The package code is the same as in 1.0.10.
+
 ## [1.0.10] - 2026-12-02
 
 ### Added
@@ -426,7 +434,8 @@ an SVG sprite and typed metadata.
   `pnpm family-sheet` renders the whole set by category; and a pull request that changes a
   drawing gets a preview comment with its render and its nearest matches.
 
-[Unreleased]: https://github.com/bymaxone/icons/compare/v1.0.10...HEAD
+[Unreleased]: https://github.com/bymaxone/icons/compare/v1.0.11...HEAD
+[1.0.11]: https://github.com/bymaxone/icons/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/bymaxone/icons/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/bymaxone/icons/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/bymaxone/icons/compare/v1.0.7...v1.0.8
