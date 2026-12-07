@@ -39,7 +39,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { bundleEntries, measureBundles } from './consumer-bundle.mjs'
@@ -323,8 +323,8 @@ function cleanup() {
   rmSync(consumerDir, { recursive: true, force: true })
 }
 
-/** Packs the repository and unpacks the tarball as `node_modules/<name>` of the consumer. */
-function installTarball(packDir) {
+/** Packs the repository into `packDir` and returns the tarball's path. */
+function packRepository(packDir) {
   // `--ignore-scripts` keeps `prepublishOnly` from rebuilding underneath the
   // artifact this gate is meant to inspect.
   //
@@ -344,9 +344,19 @@ function installTarball(packDir) {
   if (packed.length !== 1) {
     throw new Error(`expected one tarball in ${packDir}, found ${packed.length}`)
   }
+  return join(packDir, packed[0])
+}
+
+/**
+ * Unpacks the tarball as `node_modules/<name>` of the consumer: the one in `PACKAGE_TARBALL` when
+ * the release set it, a fresh pack otherwise.
+ */
+function installTarball(packDir) {
+  const given = process.env['PACKAGE_TARBALL']
+  const tarball = given ? resolve(given) : packRepository(packDir)
   const packageDir = join(consumerDir, 'node_modules', packageName)
   mkdirSync(packageDir, { recursive: true })
-  run('tar', ['-xzf', join(packDir, packed[0]), '-C', packageDir, '--strip-components=1'])
+  run('tar', ['-xzf', tarball, '-C', packageDir, '--strip-components=1'])
   return packageDir
 }
 
