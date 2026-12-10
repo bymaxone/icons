@@ -129,7 +129,7 @@ For the founder. Every step runs on the founder's machine, logged in to npm as a
 
    Stop if `SHA` is empty or differs from the merge SHA shown on the release pull request in GitHub: the tarball must come from that exact commit.
 
-   Use Node 26 and pnpm 12.28.0, the versions `package.json` names.
+   Use the Node and pnpm versions `package.json` names.
 
    The date of the `## [1.0.0]` section in `CHANGELOG.md` is the day the release was prepared, not the day of the publish. Leave it as it is: the tarball must come from this exact commit, and a date-correction commit on `main` would be a different commit, so a fix to the date would need a new release pull request and a new runbook run.
 
