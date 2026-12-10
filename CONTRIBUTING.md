@@ -12,7 +12,7 @@ reporting process described in [SECURITY.md](./SECURITY.md).
 ## Prerequisites
 
 - Node.js >= 26
-- pnpm 12 (`corepack enable`; `packageManager` pins the exact version)
+- pnpm 12 (`npm install -g corepack && corepack enable`; `packageManager` pins the exact version)
 
 ## Getting started
 
