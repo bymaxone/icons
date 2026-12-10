@@ -404,7 +404,7 @@ It is published with GitHub Pages on `icons.bymax.one` (D4).
 - **Formats:** ESM `.mjs` only, with `.d.ts`; each JavaScript export is `types` plus `default`, so `require()` loads the same module on Node.js 26, and `./package.json` is exported.
 - `"sideEffects": false`, `"type": "module"`, `files: ["dist", "LICENSE", "README.md", "CHANGELOG.md", "TRADEMARKS.md"]`.
 - `publishConfig`: public, provenance, npm registry.
-- **Engines:** `node >= 24.0.0`, `packageManager: pnpm@11.20.0`.
+- **Engines:** `node >= 26.0.0`, `packageManager: pnpm@12.28.0`.
 - Browser entries target `es2022` with `jsx: 'automatic'`.
 
 ---
@@ -423,7 +423,7 @@ It is published with GitHub Pages on `icons.bymax.one` (D4).
 | Similarity         | Section 3 check; flags for review                                                                                                                                                                                                                                                                               |
 | Redraw gate        | `pnpm check:redraws` on every pull request: an existing drawing or its baseline changes only when a manifest under `docs/redraws/` names it                                                                                                                                                                     |
 | Bundle size        | `scripts/check-component-size.mjs`: each component as a consumer imports it, bundled by esbuild and tree-shaken, at most 1.4 KiB brotli alone and 2.25 KiB with the runtime, its bundle holding no sibling drawing; `scripts/check-size.mjs`: each whole icon module, every variant and alias, at most 1.65 KiB |
-| Package integrity  | `check:exports` (attw strict), `check:published`, `check:runtime`, `check:api`, dogfood smoke test from the packed tarball                                                                                                                                                                                      |
+| Package integrity  | `check:exports` (attw, ESM only), `check:published`, `check:runtime`, `check:api`, dogfood smoke test from the packed tarball                                                                                                                                                                                   |
 | File length        | 800-line limit per source file                                                                                                                                                                                                                                                                                  |
 
 A release is blocked unless every gate is green. Pull requests that touch drawings also get a rendered preview comment (Lucide's safe `pull_request_target` pattern: base branch checked out, SVGs read with `git show`, no PR code executed).

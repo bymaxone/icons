@@ -352,7 +352,7 @@ adopted open-source sets, flagging a close match for human review. The full poli
 The pipeline runs from `pnpm generate` (the sources to `src/**/generated`, committed) and
 `pnpm build` (tsup, then the static outputs). Its logic lives in `src/pipeline/`, tested
 at 100% coverage and mutation like the runtime; the scripts in `scripts/` are thin entries,
-which Node 24 runs directly with its native type stripping.
+which Node 26 runs directly with its native type stripping.
 
 ```
           icons/line/<name>.svg          icons/meta/<name>.json
@@ -480,8 +480,8 @@ it is a regression everywhere at once. The suite is held to a bar beyond "the te
   in both Jest configs
 - ✅ **Mutation testing at `break: 100`**: [Stryker](https://stryker-mutator.io/) runs after
   every merge to `main`; a surviving mutant fails the run
-- ✅ **Published-artifact gates**: `check:exports` resolves the types the way each module
-  system does, `check:runtime` loads every subpath from the packed tarball with `import`
+- ✅ **Published-artifact gates**: `check:exports` resolves the types as an ES module
+  consumer and a bundler do, `check:runtime` loads every web subpath from the packed tarball with `import`
   and `require()` and renders a fixture icon from it through `react-dom/server` and as a Server
   Component, `check:published` compiles this README's snippets against `dist/`, and
   `check:api` requires an "Apply to a consumer" CHANGELOG note when the built

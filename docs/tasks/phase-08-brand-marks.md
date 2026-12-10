@@ -46,7 +46,7 @@ Each mark's `source` names the file its path was taken from, at the pinned versi
 
 <!-- Append one line per completed task: - <id> ✅ YYYY-MM-DD <summary> -->
 
-- 8.1 ✅ 2026-11-11 The marks placed in the live area from Simple Icons 16.40.0, with their metadata.
+- 8.1 ✅ 2026-11-11 The marks placed in the live area from Simple Icons 16.38.0, with their metadata.
 - 8.2 ✅ 2026-11-11 Comparison sheet and table, the brands budget, spec §5, D3 and `TRADEMARKS.md` updated.
 - 8.3 ✅ 2026-11-11 Approved by the delegated auditor on behalf of the founder.
 - 8.4 ✅ 2026-11-11 Merged in pull request #14.
