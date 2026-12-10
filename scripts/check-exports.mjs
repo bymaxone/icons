@@ -26,7 +26,16 @@
  */
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  closeSync,
+  fstatSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  rmSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,14 +89,17 @@ try {
   const options = ['--profile', 'esm-only', '--format', 'json']
   // To a file, not a pipe: attw exits before a piped report is flushed, and it arrives cut.
   const reportPath = join(packDir, 'attw.json')
-  const report = openSync(reportPath, 'w')
+  const report = openSync(reportPath, 'w+')
   const attw = spawnSync('attw', [join(packDir, packed[0]), ...options, ...entrypoints], {
     cwd: rootDir,
     encoding: 'utf8',
     stdio: ['ignore', report, 'pipe']
   })
+  // Read through the descriptor attw wrote to, from position 0: the path is not opened twice.
+  const bytes = Buffer.alloc(fstatSync(report).size)
+  readSync(report, bytes, 0, bytes.length, 0)
   closeSync(report)
-  const output = readFileSync(reportPath, 'utf8')
+  const output = bytes.toString('utf8')
   if (attw.error !== undefined || !output.startsWith('{')) {
     throw new Error(`attw did not report: ${attw.error?.message ?? attw.stderr}`)
   }
