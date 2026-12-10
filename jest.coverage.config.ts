@@ -61,8 +61,12 @@ const config: Config = {
       {
         tsconfig: '<rootDir>/tsconfig.jest.json'
       }
-    ]
+    ],
+    // css-what, reached through svgo, ships only ES modules, which this CommonJS runtime
+    // cannot require. It is the one dependency transpiled.
+    '/css-what/.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true }, diagnostics: false }]
   },
+  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/css-what@|css-what/)'],
   collectCoverageFrom: [
     'src/**/*.ts',
     'src/**/*.tsx',
