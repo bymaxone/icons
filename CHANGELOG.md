@@ -13,6 +13,32 @@ The date of a section is the day the release was prepared, not the day the versi
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+No icon is added, renamed or deprecated. This release has breaking changes in how the package is
+loaded and in what it requires.
+
+### Changed
+
+- **Breaking:** the package needs Node.js 26 or later (`engines`).
+- **Breaking:** the package ships ES modules only. The `.cjs` and `.d.cts` files, `typesVersions`
+  and the `module` field are gone, and each JavaScript export is `types` plus `default`.
+  `require()` still works on Node.js 26, which loads the ES module.
+- **Breaking:** the optional peer `react-native-svg` is `^15.16.2`.
+- The `docker` and `netlify` brand marks are the new ones their owners publish, taken from
+  Simple Icons 16.40.0. The recorded source of every Simple Icons mark names 16.40.0.
+
+#### Apply to a consumer
+
+- Run on Node.js 26 or later, and for the `./native` entries install `react-native-svg` 15.16.2
+  or a later 15 release.
+- A CommonJS tool that cannot load an ES module (an older Jest setup, a bundler without
+  `exports` support) must transform `@bymax-one/icons` or move to ES modules.
+- TypeScript needs `moduleResolution` `bundler`, `node16` or `nodenext`; `node10` no longer
+  resolves the subpaths.
+- Names, props and declared types of the public API are the same as in 1.0.11.
+- Check the screens that show the `docker` or `netlify` marks: their shapes changed.
+
 ## [1.0.11] - 2026-12-07
 
 ### Changed
@@ -434,7 +460,8 @@ an SVG sprite and typed metadata.
   `pnpm family-sheet` renders the whole set by category; and a pull request that changes a
   drawing gets a preview comment with its render and its nearest matches.
 
-[Unreleased]: https://github.com/bymaxone/icons/compare/v1.0.11...HEAD
+[Unreleased]: https://github.com/bymaxone/icons/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bymaxone/icons/compare/v1.0.11...v1.1.0
 [1.0.11]: https://github.com/bymaxone/icons/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/bymaxone/icons/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/bymaxone/icons/compare/v1.0.8...v1.0.9

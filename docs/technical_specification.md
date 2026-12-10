@@ -65,7 +65,7 @@ The drawings themselves are new.
 | Repository          | `github.com/bymaxone/icons` (public)                                     |
 | License             | MIT for code and original drawings; brand marks excluded (see section 5) |
 | Runtime             | Any React 19 renderer, including React Server Components                 |
-| Node (tooling)      | Node.js 24+                                                              |
+| Node (tooling)      | Node.js 26+                                                              |
 | Direct dependencies | Zero                                                                     |
 
 ### 1.5 Reference model
@@ -299,7 +299,7 @@ docs/                      specification, plan, tasks, design guidelines
 
 1. **Normalise.** SVGO with `preset-default`, `convertShapeToPath: false`, `mergePaths: false`, and fill/stroke attributes stripped from the elements; the root takes the kind's fixed attributes (a contour source keeps its `fill="currentColor"` root, section 2.2). Prettier formats the result.
 2. **Generate.** `scripts/generate.mjs` reads the SVGs and metadata and writes one TypeScript module per icon variant under `src/icons/generated/`, holding the element list as data (no JSX strings, no `dangerouslySetInnerHTML`).
-3. **Bundle.** tsup builds one entry per icon module, the root barrel and the other subpaths, ESM and CJS with `.d.ts` / `.d.cts`. Sibling modules are external to each other so each icon exists once.
+3. **Bundle.** tsup builds one entry per icon module, the root barrel and the other subpaths, ES modules with `.d.ts`. Sibling modules are external to each other so each icon exists once.
 4. **Static outputs.**
    - `dist/svg/{line,filled,sm,brands}/<name>.svg` with the root attributes applied.
    - `dist/sprite.svg` with one `<symbol id="bx-<name>">` per icon.
@@ -401,7 +401,7 @@ It is published with GitHub Pages on `icons.bymax.one` (D4).
 ## 11. Dependencies and Packaging
 
 - **Zero direct dependencies.** `react ^19.0.0` is a peer dependency, required by the root, `brands` and `flags` subpaths and not imported by `meta`.
-- **Formats:** ESM `.mjs` and CJS `.cjs`, with `.d.ts` and `.d.cts`, per the `@bymax-one` export map shape (types per condition, `typesVersions`, `./package.json` exported).
+- **Formats:** ESM `.mjs` only, with `.d.ts`; each JavaScript export is `types` plus `default`, so `require()` loads the same module on Node.js 26, and `./package.json` is exported.
 - `"sideEffects": false`, `"type": "module"`, `files: ["dist", "LICENSE", "README.md", "CHANGELOG.md", "TRADEMARKS.md"]`.
 - `publishConfig`: public, provenance, npm registry.
 - **Engines:** `node >= 24.0.0`, `packageManager: pnpm@11.20.0`.

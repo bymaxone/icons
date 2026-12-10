@@ -11,8 +11,8 @@ reporting process described in [SECURITY.md](./SECURITY.md).
 
 ## Prerequisites
 
-- Node.js >= 24
-- pnpm 11 (`corepack enable`; `packageManager` pins the exact version)
+- Node.js >= 26
+- pnpm 12 (`corepack enable`; `packageManager` pins the exact version)
 
 ## Getting started
 
@@ -90,11 +90,11 @@ All of the following must pass:
   `./meta`)
 - **Format**: Prettier over the whole tree
 - **Coverage**: 100% statements / branches / functions / lines
-- **Build**: tsup produces ESM + CJS + `.d.ts` + `.d.cts` for every subpath
+- **Build**: tsup produces an ES module and its `.d.ts` for every subpath
 - **Size**: every subpath stays within the budget in `scripts/check-size.mjs`
-- **Exports**: `attw --profile strict` resolves every entry point from the packed
+- **Exports**: `attw` resolves every entry point, under node16 (from ESM) and bundler, from the packed
   tarball
-- **Runtime**: every subpath loads from the packed tarball in ESM and CommonJS
+- **Runtime**: every subpath loads from the packed tarball with `import` and `require()`
 - **Icon lint**: every SVG and metadata rule of the specification over `icons/`
 - **Generated modules**: `src/**/generated` is what `pnpm generate` writes from the sources
 - **Fixture package**: the whole chain, from generation to the dogfood install, on the
@@ -186,5 +186,5 @@ Go-live is a deliberate, manual sequence performed by a maintainer:
 4. **Post-publish verification.** Compare the published tarball against a local
    pack, under distinct filenames: `npm pack @bymax-one/icons@<version>` and
    `npm pack` from the repository, then `diff -r` the unpacked trees. Then install
-   the published version in a throwaway consumer and import every subpath in ESM
-   and CommonJS.
+   the published version in a throwaway consumer and load every subpath with
+   `import` and `require()`.

@@ -2,7 +2,7 @@
 
 > **Type:** npm public library (NOT an application)
 > **Package:** `@bymax-one/icons` — original Bymax icon set: React 19 components, raw SVG, an SVG sprite and typed metadata on one 24 px grid with fixed-weight contours
-> **Runtime:** any React 19 renderer, including Server Components | Tooling on Node.js 24+ | Zero direct dependencies (`react` is the only peer)
+> **Runtime:** any React 19 renderer, including Server Components | Node.js 26+ | Zero direct dependencies (`react` is the only peer)
 > **Status:** published on npm, React Native included; versions are published by `release.yml` from a `vX.Y.Z` tag, with provenance ([docs/release-checklist.md](./docs/release-checklist.md)). The phase order is in [docs/development_plan.md](./docs/development_plan.md).
 
 ---
@@ -54,24 +54,24 @@
 - Mutation testing (Stryker `break: 100`, `ignoreStatic: false`) is the deeper gate. Equivalent mutants carry `// Stryker disable next-line <Mutator>: <reason>`; a killable mutant is never disabled.
 - Generated modules are excluded from coverage and mutation; the runtime and the generator (`src/pipeline/`) are not. `src/icons/render-smoke.spec.tsx` renders every generated component, and `pnpm check:fixtures` proves the generator and every package gate on the placeholder icons of `fixtures/icons`.
 
-**8. Build** — tsup builds every subpath → ESM (.mjs) + CJS (.cjs) + .d.ts + .d.cts, browser target `es2022`, JSX `automatic`, no `'use client'` banner. `sideEffects: false`. `react` and the package's own subpaths always external.
+**8. Build** — tsup builds every subpath → ESM only (.mjs + .d.ts), browser target `es2022`, JSX `automatic`, no `'use client'` banner. `sideEffects: false`. `react` and the package's own subpaths always external.
 
 ---
 
 ## Subpaths
 
-| Subpath                                                         | Purpose                                                   | Peer Deps                              | Status |
-| --------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------- | ------ |
-| `.`                                                             | Line, filled and 16 px components, the `Icon` base, types | React 19                               | Ready  |
-| `./runtime`                                                     | The `Icon` base, `createIcon` and their types             | React 19                               | Ready  |
-| `./meta`                                                        | Typed metadata and the `IconName` union, no React import  | None                                   | Ready  |
-| `./icons/<name>`                                                | One icon's components                                     | React 19                               | Ready  |
-| `./brands`                                                      | Brand components                                          | React 19                               | Ready  |
-| `./flags`                                                       | Country flag components, and `./flags/<name>` one flag    | React 19                               | Ready  |
-| `./svg/*`                                                       | Raw SVG files                                             | None                                   | Ready  |
-| `./sprite.svg`                                                  | The sprite                                                | None                                   | Ready  |
-| `./metadata.json`                                               | Merged metadata                                           | None                                   | Ready  |
-| `./native` (+ `/icons/<name>`, `/brands`, `/flags`, `/runtime`) | React Native components, since 1.0.0                      | React 19, react-native-svg `>=15.11.1` | Ready  |
+| Subpath                                                         | Purpose                                                   | Peer Deps                             | Status |
+| --------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------- | ------ |
+| `.`                                                             | Line, filled and 16 px components, the `Icon` base, types | React 19                              | Ready  |
+| `./runtime`                                                     | The `Icon` base, `createIcon` and their types             | React 19                              | Ready  |
+| `./meta`                                                        | Typed metadata and the `IconName` union, no React import  | None                                  | Ready  |
+| `./icons/<name>`                                                | One icon's components                                     | React 19                              | Ready  |
+| `./brands`                                                      | Brand components                                          | React 19                              | Ready  |
+| `./flags`                                                       | Country flag components, and `./flags/<name>` one flag    | React 19                              | Ready  |
+| `./svg/*`                                                       | Raw SVG files                                             | None                                  | Ready  |
+| `./sprite.svg`                                                  | The sprite                                                | None                                  | Ready  |
+| `./metadata.json`                                               | Merged metadata                                           | None                                  | Ready  |
+| `./native` (+ `/icons/<name>`, `/brands`, `/flags`, `/runtime`) | React Native components, since 1.0.0                      | React 19, react-native-svg `^15.16.2` | Ready  |
 
 Every subpath is built, exported and gated, and holds the full set. The runtime has its own entry because each icon module imports `createIcon` and the root re-exports every icon; inside the root the two would import each other. The gates read the icon subpaths from the built `dist/metadata.json` (`scripts/package-expectations.mjs`), so a new icon needs no gate edit.
 
@@ -83,9 +83,9 @@ Every subpath is built, exported and gated, and holds the full set. The runtime 
 pnpm typecheck && pnpm lint && pnpm format:check && pnpm lint:icons && pnpm check:generated && pnpm check:visual && pnpm check:sixteen && pnpm check:meta && pnpm test:cov:all && pnpm build && pnpm size && pnpm check:exports && pnpm check:runtime && pnpm check:fixtures
 ```
 
-`pnpm check:api` compares the built `.d.ts`/`.d.cts` with the previous published version and always prints what differs. A difference passes only when the CHANGELOG section of the version being released holds an "Apply to a derived backend" (or "Apply to a consumer") note; there is no override. The release workflow runs it before the publish.
+`pnpm check:api` compares the built declarations with the previous published version and always prints what differs. A difference passes only when the CHANGELOG section of the version being released holds an "Apply to a derived backend" (or "Apply to a consumer") note; there is no override. The release workflow runs it before the publish.
 
-Mutation testing (before tagging a release), under Node 24:
+Mutation testing (before tagging a release), under Node 26:
 
 ```bash
 pnpm mutation             # incremental — re-tests only what changed; writes reports/mutation/mutation.html
