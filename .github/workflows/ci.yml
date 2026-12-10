@@ -26,6 +26,7 @@ jobs:
   ci:
     uses: bymaxone/.github/.github/workflows/node-lib-ci.yml@v1
     with:
+      node-version: '26'
       run-format-check: true
       run-build: false # build + integrity + size verified in the `verify` job below
       unit-command: pnpm test:cov:all
@@ -54,6 +55,8 @@ jobs:
           # The length check compares a pull request's baseline with its base branch's.
           fetch-depth: 0
       - uses: bymaxone/.github/.github/actions/setup-node-pnpm@v1
+        with:
+          node-version: '26'
       - name: Mutation directives parse and carry their reason
         run: pnpm check:mutants
       - name: Source files stay within the length limit
@@ -118,13 +121,13 @@ jobs:
         # name as a consumer imports them, so a component the site cannot render fails here.
         run: pnpm site
       - name: Verify build output integrity
-        # Confirms every declared subpath produced both ESM and CJS bundles plus
+        # Confirms every declared subpath produced its ES module and
         # type declarations, and that the static outputs exist. A missing artifact
         # here indicates a tsup misconfiguration that would ship a broken package
         # to npm. The icon entries are checked by the fixture package step below.
         run: |
           for subpath in index runtime/index grid/index meta/index brands/index; do
-            for ext in mjs cjs d.ts d.cts; do
+            for ext in mjs d.ts; do
               if [ ! -f "dist/$subpath.$ext" ]; then
                 echo "Missing dist/$subpath.$ext"
                 exit 1
@@ -137,7 +140,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Every entry point produced ESM + CJS + .d.ts + .d.cts, and the static outputs exist"
+          echo "Every entry point produced ESM + .d.ts, and the static outputs exist"
       - name: Verify published type resolution
         # A source-level typecheck compiles `src`, so it cannot catch a broken
         # `exports` map: a consumer resolving through the packed tarball may still
@@ -145,7 +148,7 @@ jobs:
         # entry point of the packed tarball the way each resolution mode does.
         run: pnpm check:exports
       - name: Consumer runtime
-        # Loads every subpath from the packed tarball, in ESM and in CommonJS. The
+        # Loads every subpath from the packed tarball, with import and require(). The
         # root imports `./meta` by package specifier, so this is also the gate that
         # proves the specifier resolves through the published `exports` map.
         run: pnpm check:runtime
@@ -163,22 +166,6 @@ jobs:
         # fixtures/icons and runs the generator, the type checks, the smoke test, the
         # build, the size budgets, attw, the consumer runtime and the dogfood install on it.
         run: pnpm check:fixtures
-      # These two steps come last because setup-node replaces the Node the rest of the job uses.
-      - name: Consumer runtime on the oldest supported Node
-        # `engines` is the floor a consumer needs, not the version the tooling runs on. The gate
-        # that loads every subpath and renders every component runs again on it, on the build
-        # above, so a language feature or a Node API newer than the floor fails here.
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 20.9.0
-          package-manager-cache: false
-      - run: node scripts/check-consumer-runtime.mjs
-      - name: Consumer runtime on the Node in between
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22.x
-          package-manager-cache: false
-      - run: node scripts/check-consumer-runtime.mjs
 
   security:
     if: github.event_name == 'pull_request' && github.event.repository.visibility == 'public'

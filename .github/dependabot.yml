@@ -57,9 +57,8 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: eslint
         update-types: [version-update:semver-major]
-      # `@types/node` majors track the Node release line the tooling runs on (24 in CI), not
-      # the consumer floor that `engines` declares: the shipped runtime calls no Node API.
-      # Lift this hold when the tooling moves to a newer Node.
+      # `@types/node` majors track the Node release line CI and `engines` state (26).
+      # Lift this hold when the project moves to a newer Node.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
       # The brand marks are Simple Icons' geometry, pinned to the version it was taken from
