@@ -34,10 +34,10 @@ const NATIVE_SUBPATHS = [
 ]
 
 describe('package.json', () => {
-  it('asks a consumer for the oldest Node the package runs on, not the one the tooling uses', () => {
-    // Scenario: yarn 1 refuses to install a package whose `engines` is above the consumer's Node,
-    // and the package loads and renders on Node 20 and 22. The tooling's Node 24 lives in CI.
-    expect(manifest.engines?.node).toBe('>=20.9.0')
+  it('supports the current Node line only', () => {
+    // Scenario: the package states one Node major, the one CI builds and tests on; an older
+    // floor would claim a runtime nothing here proves.
+    expect(manifest.engines?.node).toBe('>=26.0.0')
   })
 
   it('declares an explicit, empty dependencies object', () => {
@@ -60,9 +60,10 @@ describe('package.json', () => {
   it('declares react-native-svg as an optional peer and react-native as none', () => {
     /**
      * Scenario: a web consumer installs nothing new, so the native renderer is an optional
-     * peer; react-native is required by react-native-svg and is never declared here.
+     * peer; react-native is required by react-native-svg and is never declared here. The
+     * range stays inside the one supported major.
      */
-    expect(manifest.peerDependencies?.['react-native-svg']).toBe('>=15.11.1')
+    expect(manifest.peerDependencies?.['react-native-svg']).toBe('^15.16.2')
     expect(manifest.peerDependenciesMeta).toEqual({ 'react-native-svg': { optional: true } })
     expect(Object.keys(manifest.peerDependencies ?? {})).not.toContain('react-native')
   })
