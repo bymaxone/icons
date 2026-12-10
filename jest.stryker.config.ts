@@ -23,6 +23,10 @@ import base from './jest.config.ts'
 const config: Config = {
   ...base,
   testEnvironment: '@stryker-mutator/jest-runner/jest-env/node',
+  // A mutation run watches no files, and watchman on macOS can fail to start its watcher
+  // (`FSEventStreamStart failed`), after which Jest retries with its Node crawler. Use that
+  // crawler from the start.
+  watchman: false,
   // `check-api-surface.spec.ts`, `check-file-length.spec.ts` and
   // `strip-bundle-comments.spec.ts` run a repository script on fixture directories and
   // touch no code in `src`, so they kill no mutant. `repository-sweep.spec.ts` reads every icon

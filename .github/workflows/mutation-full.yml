@@ -36,9 +36,9 @@ jobs:
       node-version: '26'
       # The plan balances the shards by the test time of an earlier report, and the real times
       # did not follow it: of eight shards, seven finished in 15 to 53 minutes and one was
-      # cancelled at 90 (run 43766552785). Nothing blocks on this job, so a wide ceiling costs
-      # only the minutes it uses, while a tight one costs the whole run and the baseline.
-      timeout-minutes: 240
+      # cancelled at 90 (run 43766552785). A tight ceiling costs the whole run and the baseline,
+      # so it is twice the slowest shard of a timed cold run: 3766 s (run 48623579217).
+      timeout-minutes: 126
       # A cold run on one runner takes hours here (5,582 mutants); the aggregate job saves the
       # baseline the per-push job restores.
       shards: 8
