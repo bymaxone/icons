@@ -8,18 +8,15 @@ import type { Options } from 'tsup'
 //
 // The package's own subpaths are external. Entry points are separate bundles, so a
 // module two of them reach by a relative path is copied into each; importing a sibling
-// by package specifier keeps one copy of it in the published package, in CommonJS as
-// well as ESM, which esbuild's code splitting could not do (it splits ESM only). That is
+// by package specifier keeps one copy of it in the published package. That is
 // how each icon exists once: the root re-exports `@bymax-one/icons/icons/<name>`, and
 // every icon module imports `createIcon` from `@bymax-one/icons/runtime`.
 const shared: Options = {
-  format: ['esm', 'cjs'],
+  format: ['esm'],
   dts: true,
   tsconfig: 'tsconfig.build.json',
   outDir: 'dist',
-  outExtension: ({ format }) => ({
-    js: format === 'esm' ? '.mjs' : '.cjs'
-  }),
+  outExtension: () => ({ js: '.mjs' }),
   external: [
     'react',
     'react/jsx-runtime',
@@ -38,7 +35,7 @@ const shared: Options = {
 }
 
 // One entry per generated icon, `./icons/<name>`, emitted as `dist/icons/<name>/index.*`
-// so the comment strip that runs on every `index.mjs` and `index.cjs` covers it. The list
+// so the comment strip that runs on every `index.mjs` covers it. The list
 // is read from the generated directory, which holds one subdirectory per icon.
 //
 // Each entry is a one-line re-export written to a single directory, ENTRIES_DIR, rather

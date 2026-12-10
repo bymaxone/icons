@@ -18,7 +18,7 @@ interface Manifest {
   engines?: { node?: string }
   peerDependencies?: Record<string, string>
   peerDependenciesMeta?: Record<string, { optional?: boolean }>
-  exports: Record<string, { import: Condition; require: Condition } | string>
+  exports: Record<string, Condition | string>
 }
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as Manifest
@@ -34,10 +34,10 @@ const NATIVE_SUBPATHS = [
 ]
 
 describe('package.json', () => {
-  it('asks a consumer for the oldest Node the package runs on, not the one the tooling uses', () => {
-    // Scenario: yarn 1 refuses to install a package whose `engines` is above the consumer's Node,
-    // and the package loads and renders on Node 20 and 22. The tooling's Node 24 lives in CI.
-    expect(manifest.engines?.node).toBe('>=20.9.0')
+  it('supports the current Node line only', () => {
+    // Scenario: the package states one Node major, the one CI builds and tests on; an older
+    // floor would claim a runtime nothing here proves.
+    expect(manifest.engines?.node).toBe('>=26.0.0')
   })
 
   it('declares an explicit, empty dependencies object', () => {
@@ -60,25 +60,36 @@ describe('package.json', () => {
   it('declares react-native-svg as an optional peer and react-native as none', () => {
     /**
      * Scenario: a web consumer installs nothing new, so the native renderer is an optional
-     * peer; react-native is required by react-native-svg and is never declared here.
+     * peer; react-native is required by react-native-svg and is never declared here. The
+     * range stays inside the one supported major.
      */
-    expect(manifest.peerDependencies?.['react-native-svg']).toBe('>=15.11.1')
+    expect(manifest.peerDependencies?.['react-native-svg']).toBe('^15.16.2')
     expect(manifest.peerDependenciesMeta).toEqual({ 'react-native-svg': { optional: true } })
     expect(Object.keys(manifest.peerDependencies ?? {})).not.toContain('react-native')
   })
 
-  it.each(NATIVE_SUBPATHS)('exports %s in ESM and CommonJS with their types', (subpath) => {
+  it.each(Object.entries(manifest.exports).filter(([, entry]) => typeof entry !== 'string'))(
+    'exports %s as one ES module with its types',
+    (_subpath, entry) => {
+      /**
+       * Scenario: the package ships ES modules only. `default` and not `import`, so that
+       * `require()` of the module still resolves on a Node that loads ESM synchronously.
+       */
+      const { types, default: file } = entry as Condition
+      expect(Object.keys(entry)).toEqual(['types', 'default'])
+      expect(file).toMatch(/^\.\/dist\/.*index\.mjs$/)
+      expect(types).toBe(file.replace(/\.mjs$/, '.d.ts'))
+    }
+  )
+
+  it.each(NATIVE_SUBPATHS)('exports %s from dist/native', (subpath) => {
     /**
-     * Scenario: every native subpath resolves the same four files as a web one, under
-     * dist/native, with no react-native condition (Metro needs none until measured).
+     * Scenario: every native subpath resolves under dist/native, with no react-native
+     * condition (Metro takes `default`).
      */
     const entry = manifest.exports[subpath]
     if (entry === undefined || typeof entry === 'string')
       throw new Error(`${subpath} must be a condition object`)
-    expect(Object.keys(entry)).toEqual(['import', 'require'])
-    const stem = entry.import.default.replace(/\.mjs$/, '')
-    expect(stem.startsWith('./dist/native/')).toBe(true)
-    expect(entry.import.types).toBe(`${stem}.d.ts`)
-    expect(entry.require).toEqual({ types: `${stem}.d.cts`, default: `${stem}.cjs` })
+    expect(entry.default.startsWith('./dist/native/')).toBe(true)
   })
 })

@@ -33,6 +33,7 @@ jobs:
   full:
     uses: bymaxone/.github/.github/workflows/mutation-full.yml@v1
     with:
+      node-version: '26'
       # The plan balances the shards by the test time of an earlier report, and the real times
       # did not follow it: of eight shards, seven finished in 15 to 53 minutes and one was
       # cancelled at 90 (run 43766552785). Nothing blocks on this job, so a wide ceiling costs

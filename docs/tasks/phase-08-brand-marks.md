@@ -10,7 +10,7 @@
 
 ## Context
 
-B4 lands as three pull requests (see the plan). B4a ships the brand marks of spec §5. They are the only third-party shapes in the package, and they are not drawn: each is the path of Simple Icons 16.38.0 (CC0-1.0), a pinned development dependency, placed in the 20 x 20 live area as a whole.
+B4 lands as three pull requests (see the plan). B4a ships the brand marks of spec §5. They are the only third-party shapes in the package, and they are not drawn: each is the path of Simple Icons 16.40.0 (CC0-1.0), a pinned development dependency, placed in the 20 x 20 live area as a whole.
 
 ### Approval
 

@@ -21,7 +21,7 @@
   <a href="https://www.bestpractices.dev/projects/17678"><img src="https://www.bestpractices.dev/projects/17678/badge" alt="OpenSSF Best Practices" /></a>
   <a href="https://github.com/bymaxone/icons/blob/main/LICENSE"><img src="https://img.shields.io/github/license/bymaxone/icons?style=flat-square&colorA=000000&colorB=000000" alt="license" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-20.9%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-26%2B-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js" /></a>
 </p>
 
 <p align="center">
@@ -150,9 +150,7 @@ with none renders black. `size` is a number in density-independent pixels. A `ti
 the `accessibilityLabel` of an image; with none the icon is hidden from the accessibility tree.
 A flag keeps its own colours and takes no `color`.
 
-**What the package needs.** `react-native-svg` `>=15.11.1`: the first release whose
-published tarball is complete (15.11.0 ships
-without `scripts/rnsvg_utils.rb`, so `pod install` fails on it). Metro must resolve the package's
+**What the package needs.** `react-native-svg` `^15.16.2`. Metro must resolve the package's
 `exports` map: React Native 0.79 and Expo SDK 53 do it by default, and on an earlier React
 Native you set it in `metro.config.js`:
 
@@ -160,12 +158,10 @@ Native you set it in `metro.config.js`:
 config.resolver.unstable_enablePackageExports = true
 ```
 
-**What was tested.** 15.16.0 on Expo SDK 58 and React Native 0.88.1 (New Architecture), on iOS and
-Android; 15.11.1 on React Native 0.78.3 (old architecture), on iOS and Android. Which
+**What was tested.** On devices, `react-native-svg` 15.16.0 on Expo SDK 58 and React Native 0.88.1
+(New Architecture), on iOS and Android, before the range moved to `^15.16.2`. Which
 `react-native-svg` release builds with which React Native version and architecture is
-`react-native-svg`'s own matrix, not this package's: 15.11.0 does not build with the New
-Architecture on React Native 0.78 or later, so with the New Architecture use the release that
-supports your React Native version, and read the compatibility table in its README.
+`react-native-svg`'s own matrix, not this package's: read the compatibility table in its README.
 
 ```tsx
 import { LightningIcon } from '@bymax-one/icons/native/icons/lightning'
@@ -207,8 +203,8 @@ be copied into each; through the specifier the published package holds one copy 
 icon, of the runtime and of the grid. The runtime has an entry of its own because every icon
 module imports `createIcon`, and the root re-exports every icon; the grid has one because the
 runtime reads it and `./meta` re-exports it, so reading the grid never loads the metadata. Every JavaScript subpath
-ships ESM (`.mjs`) and CommonJS (`.cjs`), each with its own declarations (`.d.ts` and
-`.d.cts`).
+is an ES module (`.mjs`) with its declarations (`.d.ts`). There is no CommonJS build: `require()`
+loads the ES module on Node.js 26.
 
 ---
 
@@ -229,11 +225,11 @@ yarn add @bymax-one/icons react
 
 `react` is the only peer dependency of the web entries; `react-native-svg` is an optional peer, needed only by the `./native` entries.
 
-| Package            | Version                | Needed by                          |
-| ------------------ | ---------------------- | ---------------------------------- |
-| Node.js            | `>=20.9.0`             | Any consumer that runs the package |
-| `react`            | `^19.0.0`              | The root, `./brands` and `./flags` |
-| `react-native-svg` | `>=15.11.1` (optional) | The `./native` entries             |
+| Package            | Version               | Needed by                          |
+| ------------------ | --------------------- | ---------------------------------- |
+| Node.js            | `>=26.0.0`            | Any consumer that runs the package |
+| `react`            | `^19.0.0`             | The root, `./brands` and `./flags` |
+| `react-native-svg` | `^15.16.2` (optional) | The `./native` entries             |
 
 ### 2. Render an icon
 
@@ -356,7 +352,7 @@ adopted open-source sets, flagging a close match for human review. The full poli
 The pipeline runs from `pnpm generate` (the sources to `src/**/generated`, committed) and
 `pnpm build` (tsup, then the static outputs). Its logic lives in `src/pipeline/`, tested
 at 100% coverage and mutation like the runtime; the scripts in `scripts/` are thin entries,
-which Node 24 runs directly with its native type stripping.
+which Node 26 runs directly with its native type stripping.
 
 ```
           icons/line/<name>.svg          icons/meta/<name>.json
@@ -380,7 +376,7 @@ which Node 24 runs directly with its native type stripping.
         │  Bundle  (tsup)                                 │
         │  one entry per icon and per flag, and the root, │
         │  runtime, meta, brands and flags entries        │
-        │  ESM + CJS, .d.ts + .d.cts, siblings external   │
+        │  ESM, .d.ts, siblings external                  │
         └───────┬───────────────┬───────────────┬─────────┘
                 ▼               ▼               ▼
          React components   dist/svg/**     dist/sprite.svg
@@ -466,11 +462,11 @@ code from the pull request is executed with repository credentials.
 ## 🧱 Tech Stack
 
 - **Runtime:** any React 19 renderer, including React Server Components
-- **Tooling (contributors):** Node.js 24+, pnpm 11; a consumer needs Node.js 20.9 or later
-- **Build:** tsup, ESM + CJS per subpath with `.d.ts` _and_ `.d.cts` declarations, browser
+- **Tooling (contributors):** Node.js 26+, pnpm 12; a consumer needs Node.js 26 or later
+- **Build:** tsup, one ES module per subpath with its `.d.ts` declarations, browser
   entries targeting `es2022` with the automatic JSX runtime
 - **Tests:** Jest + Stryker (mutation)
-- **TypeScript:** 5.x strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), zero
+- **TypeScript:** 7.x strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), zero
   `any`
 
 ---
@@ -484,9 +480,9 @@ it is a regression everywhere at once. The suite is held to a bar beyond "the te
   in both Jest configs
 - ✅ **Mutation testing at `break: 100`**: [Stryker](https://stryker-mutator.io/) runs after
   every merge to `main`; a surviving mutant fails the run
-- ✅ **Published-artifact gates**: `check:exports` resolves the types the way each module
-  system does, `check:runtime` loads every subpath from the packed tarball in ESM and
-  CommonJS and renders a fixture icon from it through `react-dom/server` and as a Server
+- ✅ **Published-artifact gates**: `check:exports` resolves the types as an ES module
+  consumer and a bundler do, `check:runtime` loads every web subpath from the packed tarball with `import`
+  and `require()` and renders a fixture icon from it through `react-dom/server` and as a Server
   Component, `check:published` compiles this README's snippets against `dist/`, and
   `check:api` requires an "Apply to a consumer" CHANGELOG note when the built
   declarations change

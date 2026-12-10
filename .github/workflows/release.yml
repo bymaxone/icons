@@ -76,7 +76,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.x
+          node-version: 26.x
           # No dependency cache: a release installs from the lockfile alone, so nothing
           # a cache holds can reach the published package.
           package-manager-cache: false
@@ -98,7 +98,7 @@ jobs:
         run: pnpm prepublishOnly
 
       - name: Verify a change to the public declarations carries its CHANGELOG note
-        # Compares the built `.d.ts` and `.d.cts` with the previous published version and always
+        # Compares the built declarations with those of the previous published version and always
         # prints what differs. A difference passes only when the CHANGELOG section of this version
         # holds an "Apply to a derived backend" note. It reads the registry, so it needs no credential.
         # There is no override: a difference without its note is resolved by writing the note.
@@ -222,7 +222,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.x
+          node-version: 26.x
           package-manager-cache: false
 
       - name: Require an npm that can publish with OIDC

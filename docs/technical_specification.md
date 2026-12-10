@@ -65,7 +65,7 @@ The drawings themselves are new.
 | Repository          | `github.com/bymaxone/icons` (public)                                     |
 | License             | MIT for code and original drawings; brand marks excluded (see section 5) |
 | Runtime             | Any React 19 renderer, including React Server Components                 |
-| Node (tooling)      | Node.js 24+                                                              |
+| Node (tooling)      | Node.js 26+                                                              |
 | Direct dependencies | Zero                                                                     |
 
 ### 1.5 Reference model
@@ -222,7 +222,7 @@ Brand marks and the country flags of section 5.1 are the only third-party shapes
 - **Per-brand metadata:** `source`, `guidelines`, `license`, `retrievedAt`.
 - **Notice:** `TRADEMARKS.md` states that marks belong to their owners, imply no endorsement, and are excluded from the MIT grant.
 - **List:** 114 marks, the files of `icons/brands`, each with its line in `TRADEMARKS.md`: B4a's 14, B7's 96, and the four added for the first consumer (`strava`, `garmin`, `health-connect`, `apple-health`).
-- **Selection:** a brand is in only if Simple Icons 16.38.0 has its path, the owner's own guidelines page was opened and is about the use of the logo or brand, and the licence of the mark can be shipped. The page, its owner and the day it was read are in `docs/brands/guidelines-evidence.md`, and a provenance test holds every mark to them. A mark under a licence that asks for credit has it in `TRADEMARKS.md`. A lettering mark is tagged `wordmark`, for sizes larger than 24 px.
+- **Selection:** a brand is in only if Simple Icons 16.40.0 has its path, the owner's own guidelines page was opened and is about the use of the logo or brand, and the licence of the mark can be shipped. The page, its owner and the day it was read are in `docs/brands/guidelines-evidence.md`, and a provenance test holds every mark to them. A mark under a licence that asks for credit has it in `TRADEMARKS.md`. A lettering mark is tagged `wordmark`, for sizes larger than 24 px.
 - **Not in 1.0:** the brands that failed a rule, each with its reason, are in [`b7/brands-1.0.md`](./b7/brands-1.0.md), which includes microsoft and linkedin, removed by Simple Icons at their owners' request. A brand returns when its blocker lifts. The decision is provisional and reversible.
 - **Google:** the monochrome G is the default. Google's "Sign in with Google" branding guidelines require the standard colour G on the sign-in button and list monochrome versions as a "Don't". The risk is accepted by the founder. An optional `google-color` mark was planned for the sign-in button (D3), but the current official Google sign-in asset uses a gradient G built with a mask, filters and a `foreignObject` conic-gradient, which the package format does not allow; `google-color` is deferred until an official solid-colour asset exists.
 
@@ -299,7 +299,7 @@ docs/                      specification, plan, tasks, design guidelines
 
 1. **Normalise.** SVGO with `preset-default`, `convertShapeToPath: false`, `mergePaths: false`, and fill/stroke attributes stripped from the elements; the root takes the kind's fixed attributes (a contour source keeps its `fill="currentColor"` root, section 2.2). Prettier formats the result.
 2. **Generate.** `scripts/generate.mjs` reads the SVGs and metadata and writes one TypeScript module per icon variant under `src/icons/generated/`, holding the element list as data (no JSX strings, no `dangerouslySetInnerHTML`).
-3. **Bundle.** tsup builds one entry per icon module, the root barrel and the other subpaths, ESM and CJS with `.d.ts` / `.d.cts`. Sibling modules are external to each other so each icon exists once.
+3. **Bundle.** tsup builds one entry per icon module, the root barrel and the other subpaths, ES modules with `.d.ts`. Sibling modules are external to each other so each icon exists once.
 4. **Static outputs.**
    - `dist/svg/{line,filled,sm,brands}/<name>.svg` with the root attributes applied.
    - `dist/sprite.svg` with one `<symbol id="bx-<name>">` per icon.
@@ -401,10 +401,10 @@ It is published with GitHub Pages on `icons.bymax.one` (D4).
 ## 11. Dependencies and Packaging
 
 - **Zero direct dependencies.** `react ^19.0.0` is a peer dependency, required by the root, `brands` and `flags` subpaths and not imported by `meta`.
-- **Formats:** ESM `.mjs` and CJS `.cjs`, with `.d.ts` and `.d.cts`, per the `@bymax-one` export map shape (types per condition, `typesVersions`, `./package.json` exported).
+- **Formats:** ESM `.mjs` only, with `.d.ts`; each JavaScript export is `types` plus `default`, so `require()` loads the same module on Node.js 26, and `./package.json` is exported.
 - `"sideEffects": false`, `"type": "module"`, `files: ["dist", "LICENSE", "README.md", "CHANGELOG.md", "TRADEMARKS.md"]`.
 - `publishConfig`: public, provenance, npm registry.
-- **Engines:** `node >= 24.0.0`, `packageManager: pnpm@11.20.0`.
+- **Engines:** `node >= 26.0.0`, `packageManager: pnpm@12.28.0`.
 - Browser entries target `es2022` with `jsx: 'automatic'`.
 
 ---
@@ -423,7 +423,7 @@ It is published with GitHub Pages on `icons.bymax.one` (D4).
 | Similarity         | Section 3 check; flags for review                                                                                                                                                                                                                                                                               |
 | Redraw gate        | `pnpm check:redraws` on every pull request: an existing drawing or its baseline changes only when a manifest under `docs/redraws/` names it                                                                                                                                                                     |
 | Bundle size        | `scripts/check-component-size.mjs`: each component as a consumer imports it, bundled by esbuild and tree-shaken, at most 1.4 KiB brotli alone and 2.25 KiB with the runtime, its bundle holding no sibling drawing; `scripts/check-size.mjs`: each whole icon module, every variant and alias, at most 1.65 KiB |
-| Package integrity  | `check:exports` (attw strict), `check:published`, `check:runtime`, `check:api`, dogfood smoke test from the packed tarball                                                                                                                                                                                      |
+| Package integrity  | `check:exports` (attw, ESM only), `check:published`, `check:runtime`, `check:api`, dogfood smoke test from the packed tarball                                                                                                                                                                                   |
 | File length        | 800-line limit per source file                                                                                                                                                                                                                                                                                  |
 
 A release is blocked unless every gate is green. Pull requests that touch drawings also get a rendered preview comment (Lucide's safe `pull_request_target` pattern: base branch checked out, SVGs read with `git show`, no PR code executed).

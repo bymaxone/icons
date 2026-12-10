@@ -1,6 +1,6 @@
 {
   "name": "@bymax-one/icons",
-  "version": "1.0.11",
+  "version": "1.1.0",
   "description": "Original Bymax icon set for React 19: per-icon components, raw SVG, a sprite and typed metadata, drawn on one 24 px grid as fixed-weight contours.",
   "author": "Bymax One <support@bymax.one>",
   "license": "MIT",
@@ -23,240 +23,76 @@
   ],
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
     },
     "./runtime": {
-      "import": {
-        "types": "./dist/runtime/index.d.ts",
-        "default": "./dist/runtime/index.mjs"
-      },
-      "require": {
-        "types": "./dist/runtime/index.d.cts",
-        "default": "./dist/runtime/index.cjs"
-      }
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.mjs"
     },
     "./grid": {
-      "import": {
-        "types": "./dist/grid/index.d.ts",
-        "default": "./dist/grid/index.mjs"
-      },
-      "require": {
-        "types": "./dist/grid/index.d.cts",
-        "default": "./dist/grid/index.cjs"
-      }
+      "types": "./dist/grid/index.d.ts",
+      "default": "./dist/grid/index.mjs"
     },
     "./meta": {
-      "import": {
-        "types": "./dist/meta/index.d.ts",
-        "default": "./dist/meta/index.mjs"
-      },
-      "require": {
-        "types": "./dist/meta/index.d.cts",
-        "default": "./dist/meta/index.cjs"
-      }
+      "types": "./dist/meta/index.d.ts",
+      "default": "./dist/meta/index.mjs"
     },
     "./brands": {
-      "import": {
-        "types": "./dist/brands/index.d.ts",
-        "default": "./dist/brands/index.mjs"
-      },
-      "require": {
-        "types": "./dist/brands/index.d.cts",
-        "default": "./dist/brands/index.cjs"
-      }
+      "types": "./dist/brands/index.d.ts",
+      "default": "./dist/brands/index.mjs"
     },
     "./brands/*": {
-      "import": {
-        "types": "./dist/brands/*/index.d.ts",
-        "default": "./dist/brands/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/brands/*/index.d.cts",
-        "default": "./dist/brands/*/index.cjs"
-      }
+      "types": "./dist/brands/*/index.d.ts",
+      "default": "./dist/brands/*/index.mjs"
     },
     "./flags": {
-      "import": {
-        "types": "./dist/flags/index.d.ts",
-        "default": "./dist/flags/index.mjs"
-      },
-      "require": {
-        "types": "./dist/flags/index.d.cts",
-        "default": "./dist/flags/index.cjs"
-      }
+      "types": "./dist/flags/index.d.ts",
+      "default": "./dist/flags/index.mjs"
     },
     "./flags/*": {
-      "import": {
-        "types": "./dist/flags/*/index.d.ts",
-        "default": "./dist/flags/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/flags/*/index.d.cts",
-        "default": "./dist/flags/*/index.cjs"
-      }
+      "types": "./dist/flags/*/index.d.ts",
+      "default": "./dist/flags/*/index.mjs"
     },
     "./icons/*": {
-      "import": {
-        "types": "./dist/icons/*/index.d.ts",
-        "default": "./dist/icons/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/icons/*/index.d.cts",
-        "default": "./dist/icons/*/index.cjs"
-      }
+      "types": "./dist/icons/*/index.d.ts",
+      "default": "./dist/icons/*/index.mjs"
     },
     "./native": {
-      "import": {
-        "types": "./dist/native/index.d.ts",
-        "default": "./dist/native/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/index.d.cts",
-        "default": "./dist/native/index.cjs"
-      }
+      "types": "./dist/native/index.d.ts",
+      "default": "./dist/native/index.mjs"
     },
     "./native/runtime": {
-      "import": {
-        "types": "./dist/native/runtime/index.d.ts",
-        "default": "./dist/native/runtime/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/runtime/index.d.cts",
-        "default": "./dist/native/runtime/index.cjs"
-      }
+      "types": "./dist/native/runtime/index.d.ts",
+      "default": "./dist/native/runtime/index.mjs"
     },
     "./native/brands": {
-      "import": {
-        "types": "./dist/native/brands/index.d.ts",
-        "default": "./dist/native/brands/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/brands/index.d.cts",
-        "default": "./dist/native/brands/index.cjs"
-      }
+      "types": "./dist/native/brands/index.d.ts",
+      "default": "./dist/native/brands/index.mjs"
     },
     "./native/brands/*": {
-      "import": {
-        "types": "./dist/native/brands/*/index.d.ts",
-        "default": "./dist/native/brands/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/brands/*/index.d.cts",
-        "default": "./dist/native/brands/*/index.cjs"
-      }
+      "types": "./dist/native/brands/*/index.d.ts",
+      "default": "./dist/native/brands/*/index.mjs"
     },
     "./native/flags": {
-      "import": {
-        "types": "./dist/native/flags/index.d.ts",
-        "default": "./dist/native/flags/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/flags/index.d.cts",
-        "default": "./dist/native/flags/index.cjs"
-      }
+      "types": "./dist/native/flags/index.d.ts",
+      "default": "./dist/native/flags/index.mjs"
     },
     "./native/flags/*": {
-      "import": {
-        "types": "./dist/native/flags/*/index.d.ts",
-        "default": "./dist/native/flags/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/flags/*/index.d.cts",
-        "default": "./dist/native/flags/*/index.cjs"
-      }
+      "types": "./dist/native/flags/*/index.d.ts",
+      "default": "./dist/native/flags/*/index.mjs"
     },
     "./native/icons/*": {
-      "import": {
-        "types": "./dist/native/icons/*/index.d.ts",
-        "default": "./dist/native/icons/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/icons/*/index.d.cts",
-        "default": "./dist/native/icons/*/index.cjs"
-      }
+      "types": "./dist/native/icons/*/index.d.ts",
+      "default": "./dist/native/icons/*/index.mjs"
     },
     "./svg/*": "./dist/svg/*",
     "./sprite.svg": "./dist/sprite.svg",
     "./metadata.json": "./dist/metadata.json",
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.cts",
-  "typesVersions": {
-    "*": {
-      "runtime": [
-        "./dist/runtime/index.d.cts",
-        "./dist/runtime/index.d.ts"
-      ],
-      "grid": [
-        "./dist/grid/index.d.cts",
-        "./dist/grid/index.d.ts"
-      ],
-      "meta": [
-        "./dist/meta/index.d.cts",
-        "./dist/meta/index.d.ts"
-      ],
-      "brands": [
-        "./dist/brands/index.d.cts",
-        "./dist/brands/index.d.ts"
-      ],
-      "brands/*": [
-        "./dist/brands/*/index.d.cts",
-        "./dist/brands/*/index.d.ts"
-      ],
-      "flags": [
-        "./dist/flags/index.d.cts",
-        "./dist/flags/index.d.ts"
-      ],
-      "flags/*": [
-        "./dist/flags/*/index.d.cts",
-        "./dist/flags/*/index.d.ts"
-      ],
-      "icons/*": [
-        "./dist/icons/*/index.d.cts",
-        "./dist/icons/*/index.d.ts"
-      ],
-      "native": [
-        "./dist/native/index.d.cts",
-        "./dist/native/index.d.ts"
-      ],
-      "native/runtime": [
-        "./dist/native/runtime/index.d.cts",
-        "./dist/native/runtime/index.d.ts"
-      ],
-      "native/brands": [
-        "./dist/native/brands/index.d.cts",
-        "./dist/native/brands/index.d.ts"
-      ],
-      "native/brands/*": [
-        "./dist/native/brands/*/index.d.cts",
-        "./dist/native/brands/*/index.d.ts"
-      ],
-      "native/flags": [
-        "./dist/native/flags/index.d.cts",
-        "./dist/native/flags/index.d.ts"
-      ],
-      "native/flags/*": [
-        "./dist/native/flags/*/index.d.cts",
-        "./dist/native/flags/*/index.d.ts"
-      ],
-      "native/icons/*": [
-        "./dist/native/icons/*/index.d.cts",
-        "./dist/native/icons/*/index.d.ts"
-      ],
-      "metadata.json": [
-        "./dist/metadata.json"
-      ]
-    }
-  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "pnpm clean && tsup && node scripts/strip-bundle-comments.mjs && node scripts/generate.mjs --static",
     "check:api": "node scripts/check-api-surface.mjs",
@@ -311,56 +147,57 @@
   "dependencies": {},
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-native-svg": ">=15.11.1"
+    "react-native-svg": "^15.16.2"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@commitlint/cli": "^21.2.1",
-    "@commitlint/config-conventional": "^21.2.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@phosphor-icons/core": "2.1.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@stryker-mutator/core": "^10.0.0",
-    "@stryker-mutator/jest-runner": "^10.0.0",
-    "@stryker-mutator/typescript-checker": "^10.0.0",
-    "@tabler/icons": "3.55.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/jest-runner": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@tabler/icons": "3.56.0",
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24",
+    "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",
-    "@types/react": "^19.2.14",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.59.3",
-    "@typescript-eslint/parser": "^8.59.3",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "ajv": "^8.20.0",
     "country-flag-icons": "1.6.20",
     "esbuild": "0.28.2",
-    "eslint": "^10.9.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import-x": "^4.17.1",
-    "eslint-plugin-prettier": "^5.5.5",
-    "eslint-plugin-security": "^4.0.0",
-    "globals": "^17.6.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.19.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.0",
     "heroicons": "2.2.0",
     "husky": "^9.1.7",
-    "jest": "^30.4.2",
+    "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^17.2.0",
-    "lucide-static": "1.87.0",
+    "lint-staged": "^17.7.0",
+    "lucide-static": "1.89.0",
     "pngjs": "^7.0.0",
-    "prettier": "^3.8.3",
-    "react": "^19.2.6",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-native": "~0.88.1",
+    "react-native": "~0.89.0",
     "react-native-svg": "15.16.2",
     "react-server-dom-webpack": "^19.3.1",
-    "simple-icons": "16.38.0",
+    "simple-icons": "16.40.0",
     "svgo": "^4.1.0",
-    "ts-jest": "^29.4.9",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "tsup": "^9.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "keywords": [
     "icons",
@@ -376,9 +213,9 @@
     "tree-shaking",
     "typescript"
   ],
-  "packageManager": "pnpm@11.20.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=26.0.0"
   },
   "publishConfig": {
     "access": "public",

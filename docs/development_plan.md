@@ -106,7 +106,7 @@ These rules apply to every phase. Phase sections only add rules specific to them
 3. **Pure components.** No hooks, no context and no `'use client'` in a component or the
    `Icon` base, so every icon renders in Server Components and client components alike.
 4. **Packaging discipline.** `dependencies` stays empty; `react ^19.0.0` is a required peer,
-   mirrored in `devDependencies`. tsup produces ESM + CJS + `.d.ts` + `.d.cts` per subpath;
+   mirrored in `devDependencies`. tsup produces ESM + `.d.ts` per subpath;
    sibling subpaths and icon modules import each other by package specifier and stay
    external, so each module exists once.
 5. **Test discipline.** Jest with **100% line, branch, function and statement coverage**

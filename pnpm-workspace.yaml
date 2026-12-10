@@ -40,6 +40,10 @@ overrides:
   # release without it.
   'glob@10': '^14.0.6'
   'glob@13': '^14.0.6'
+  # GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff: css-what below 8.1.0
+  # overflows the stack or re-emits raw delimiters. Reached only in development, through
+  # css-select under svgo and react-native-svg.
+  'css-what': '^8.1.0'
   # esbuild is pinned exactly rather than floored: pnpm applies an override to the
   # direct devDependency too, and the size gate (scripts/check-component-size.mjs)
   # must bundle with the same esbuild tsup builds dist/ with.

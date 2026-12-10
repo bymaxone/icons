@@ -3,13 +3,13 @@
  * Dogfood smoke test: validates the published package shape before tagging.
  *
  * What this script validates:
- *   1. Build artifacts exist for every subpath (ESM, CJS, .d.ts)
+ *   1. Build artifacts exist for every subpath (ESM, .d.ts)
  *   2. Named exports resolve from ESM for every subpath
- *   3. Named exports resolve from CJS for every subpath
+ *   3. Named exports resolve through require() of the ES module for every subpath
  *   4. The packed tarball contains only dist/ + meta files
  *   5. A minimal consumer, scaffolded in an OS temp dir, installs the packed
  *      tarball via a `file:` dependency and resolves every subpath from both
- *      ESM and CJS through the published `exports` map
+ *      `import` and `require()` through the published `exports` map
  *   6. The same consumer renders a fixture icon made with the installed
  *      `createIcon`, and every generated component, through `react-dom/server`
  *
@@ -101,12 +101,8 @@ function specifierFor(subpath) {
 }
 
 /**
- * Resolve a subpath's artifacts from the `exports` map as declared.
- *
- * `types` is declared per condition — `import` resolves `.d.ts`, `require`
- * resolves `.d.cts` — so a CommonJS consumer lands on declarations for the right
- * module format. Reading both is what makes this check notice a `.d.cts` that was
- * never emitted, which is the half a single shared `types` entry used to hide.
+ * Resolve a subpath's artifacts from the `exports` map as declared: its declarations and
+ * its module.
  */
 function distArtifactsFor(subpath) {
   // `./icons/<name>`, `./brands/<name>`, `./flags/<name>` and their `./native/` counterparts are served by
@@ -140,25 +136,21 @@ function distArtifactsFor(subpath) {
     }
     return value.replace(/^\.\//, '')
   }
-  if (entry === undefined || entry.import === undefined || entry.require === undefined) {
-    console.error(
-      `Missing exports entry for "${subpath}": expected per-condition "import" and "require" objects.`
-    )
+  if (entry === undefined || entry.types === undefined || entry.default === undefined) {
+    console.error(`Missing exports entry for "${subpath}": expected "types" and "default".`)
     process.exit(2)
   }
   return {
-    esmTypes: strip(entry.import.types, 'import.types'),
-    cjsTypes: strip(entry.require.types, 'require.types'),
-    esm: strip(entry.import.default, 'import.default'),
-    cjs: strip(entry.require.default, 'require.default')
+    types: strip(entry.types, 'types'),
+    esm: strip(entry.default, 'default')
   }
 }
 
 function checkBuildArtifacts() {
   section('1. Build artifacts')
   for (const subpath of [...SUBPATHS, ...NATIVE_SUBPATHS]) {
-    const { esmTypes, cjsTypes, esm, cjs } = distArtifactsFor(subpath)
-    for (const f of [esmTypes, cjsTypes, esm, cjs]) {
+    const { types, esm } = distArtifactsFor(subpath)
+    for (const f of [types, esm]) {
       const abs = resolve(ROOT, f)
       if (!existsSync(abs)) {
         console.error(`Missing build artifact: ${f}. Run "pnpm build" first.`)
@@ -171,7 +163,7 @@ function checkBuildArtifacts() {
 
 async function checkNamedExports() {
   for (const [subpath, expected] of Object.entries(EXPECTED_EXPORTS)) {
-    const { esm, cjs } = distArtifactsFor(subpath)
+    const { esm } = distArtifactsFor(subpath)
 
     section(`2. ESM named exports: ${subpath}`)
     const esmModule = await import(resolve(ROOT, esm))
@@ -181,11 +173,11 @@ async function checkNamedExports() {
     }
     if (expected.length === 0) pass('no named exports declared yet')
 
-    section(`3. CJS named exports: ${subpath}`)
-    const cjsModule = require(resolve(ROOT, cjs))
+    section(`3. require() named exports: ${subpath}`)
+    const required = require(resolve(ROOT, esm))
     for (const name of expected) {
-      if (name in cjsModule) pass(`cjs export ${name}`)
-      else fail(`Missing CJS export: ${name}`)
+      if (name in required) pass(`require() export ${name}`)
+      else fail(`Missing require() export: ${name}`)
     }
     if (expected.length === 0) pass('no named exports declared yet')
   }
@@ -193,22 +185,17 @@ async function checkNamedExports() {
 
 function checkNativeNamedExports() {
   for (const [subpath, expected] of Object.entries(NATIVE_EXPORTS)) {
-    const { esm, cjs } = distArtifactsFor(subpath)
+    const { esm } = distArtifactsFor(subpath)
     section(`2/3. Native export names read from the bundles: ${subpath}`)
-    for (const [label, file] of [
-      ['ESM', esm],
-      ['CJS', cjs]
-    ]) {
-      const found = bundleExportNames(resolve(ROOT, file))
-      const missing = expected.filter((name) => !found.includes(name))
-      const extra = found.filter((name) => !expected.includes(name))
-      if (missing.length === 0 && extra.length === 0) {
-        pass(`${label} bundle exports exactly ${expected.length} name(s)`)
-      } else {
-        fail(
-          `${label} ${subpath}: missing ${JSON.stringify(missing.slice(0, 5))}, extra ${JSON.stringify(extra.slice(0, 5))}`
-        )
-      }
+    const found = bundleExportNames(resolve(ROOT, esm))
+    const missing = expected.filter((name) => !found.includes(name))
+    const extra = found.filter((name) => !expected.includes(name))
+    if (missing.length === 0 && extra.length === 0) {
+      pass(`bundle exports exactly ${expected.length} name(s)`)
+    } else {
+      fail(
+        `${subpath}: missing ${JSON.stringify(missing.slice(0, 5))}, extra ${JSON.stringify(extra.slice(0, 5))}`
+      )
     }
   }
 }
@@ -273,13 +260,13 @@ function checkConsumerResolution() {
     '.catch((e) => { console.error(e); process.exit(5) })'
   ].join('')
   const esmResult = runProbe(consumerDir, 'probe-esm.mjs', esmProbe)
-  if (esmResult.status === 0) pass('ESM specifiers resolve via exports map from consumer cwd')
-  else fail(`Consumer ESM import failed (${describeFailure(esmResult)})`)
+  if (esmResult.status === 0) pass('import specifiers resolve via exports map from consumer cwd')
+  else fail(`Consumer import failed (${describeFailure(esmResult)})`)
 
   const cjsLines = SUBPATHS.map((s) => `require(${JSON.stringify(specifierFor(s))})`).join('\n')
   const cjsResult = runProbe(consumerDir, 'probe-cjs.cjs', cjsLines)
-  if (cjsResult.status === 0) pass('CJS specifiers resolve via exports map from consumer cwd')
-  else fail(`Consumer CJS require failed (${describeFailure(cjsResult)})`)
+  if (cjsResult.status === 0) pass('require() specifiers resolve via exports map from consumer cwd')
+  else fail(`Consumer require() failed (${describeFailure(cjsResult)})`)
 
   // Native subpaths are resolved, not loaded (see NATIVE_SUBPATHS), and the resolved file must exist.
   const nativeSpecifiers = JSON.stringify(NATIVE_SUBPATHS.map(specifierFor))
@@ -293,9 +280,9 @@ function checkConsumerResolution() {
   const nativeEsm = runProbe(consumerDir, 'probe-native-esm.mjs', nativeEsmProbe)
   if (nativeEsm.status === 0) {
     pass(
-      `${NATIVE_SUBPATHS.length} native specifiers resolve in ESM without react-native-svg installed`
+      `${NATIVE_SUBPATHS.length} native specifiers resolve for import without react-native-svg installed`
     )
-  } else fail(`Consumer native ESM resolve failed (${describeFailure(nativeEsm)})`)
+  } else fail(`Consumer native import resolve failed (${describeFailure(nativeEsm)})`)
   const nativeCjs = runProbe(
     consumerDir,
     'probe-native-cjs.cjs',
@@ -303,9 +290,9 @@ function checkConsumerResolution() {
   )
   if (nativeCjs.status === 0) {
     pass(
-      `${NATIVE_SUBPATHS.length} native specifiers resolve in CJS without react-native-svg installed`
+      `${NATIVE_SUBPATHS.length} native specifiers resolve for require() without react-native-svg installed`
     )
-  } else fail(`Consumer native CJS resolve failed (${describeFailure(nativeCjs)})`)
+  } else fail(`Consumer native require() resolve failed (${describeFailure(nativeCjs)})`)
 }
 
 function checkConsumerRender() {
