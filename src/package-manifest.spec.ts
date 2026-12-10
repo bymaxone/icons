@@ -18,7 +18,7 @@ interface Manifest {
   engines?: { node?: string }
   peerDependencies?: Record<string, string>
   peerDependenciesMeta?: Record<string, { optional?: boolean }>
-  exports: Record<string, { import: Condition; require: Condition } | string>
+  exports: Record<string, Condition | string>
 }
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')) as Manifest
@@ -68,18 +68,28 @@ describe('package.json', () => {
     expect(Object.keys(manifest.peerDependencies ?? {})).not.toContain('react-native')
   })
 
-  it.each(NATIVE_SUBPATHS)('exports %s in ESM and CommonJS with their types', (subpath) => {
+  it.each(Object.entries(manifest.exports).filter(([, entry]) => typeof entry !== 'string'))(
+    'exports %s as one ES module with its types',
+    (_subpath, entry) => {
+      /**
+       * Scenario: the package ships ES modules only. `default` and not `import`, so that
+       * `require()` of the module still resolves on a Node that loads ESM synchronously.
+       */
+      const { types, default: file } = entry as Condition
+      expect(Object.keys(entry)).toEqual(['types', 'default'])
+      expect(file).toMatch(/^\.\/dist\/.*index\.mjs$/)
+      expect(types).toBe(file.replace(/\.mjs$/, '.d.ts'))
+    }
+  )
+
+  it.each(NATIVE_SUBPATHS)('exports %s from dist/native', (subpath) => {
     /**
-     * Scenario: every native subpath resolves the same four files as a web one, under
-     * dist/native, with no react-native condition (Metro needs none until measured).
+     * Scenario: every native subpath resolves under dist/native, with no react-native
+     * condition (Metro takes `default`).
      */
     const entry = manifest.exports[subpath]
     if (entry === undefined || typeof entry === 'string')
       throw new Error(`${subpath} must be a condition object`)
-    expect(Object.keys(entry)).toEqual(['import', 'require'])
-    const stem = entry.import.default.replace(/\.mjs$/, '')
-    expect(stem.startsWith('./dist/native/')).toBe(true)
-    expect(entry.import.types).toBe(`${stem}.d.ts`)
-    expect(entry.require).toEqual({ types: `${stem}.d.cts`, default: `${stem}.cjs` })
+    expect(entry.default.startsWith('./dist/native/')).toBe(true)
   })
 })

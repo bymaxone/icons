@@ -25,11 +25,13 @@
  *   URL. They are excluded here, and `check:runtime` resolves them through `exports`.
  */
 
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { missingEntrypoints, servedProblems } from './attw-problems.mjs'
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const packDir = mkdtempSync(join(tmpdir(), 'attw-pack-'))
@@ -73,10 +75,36 @@ try {
     './sprite.svg'
   ]
   // The tarball comes first: the entry-point options are variadic and would take it as one.
-  execFileSync('attw', [join(packDir, packed[0]), '--profile', 'strict', ...entrypoints], {
+  // The JSON report is read here because attw's own exit status counts node10 findings that no
+  // option drops without hiding the same rule everywhere (see `attw-problems.mjs`).
+  const options = ['--profile', 'esm-only', '--format', 'json']
+  // To a file, not a pipe: attw exits before a piped report is flushed, and it arrives cut.
+  const reportPath = join(packDir, 'attw.json')
+  const report = openSync(reportPath, 'w')
+  const attw = spawnSync('attw', [join(packDir, packed[0]), ...options, ...entrypoints], {
     cwd: rootDir,
-    stdio: 'inherit'
+    encoding: 'utf8',
+    stdio: ['ignore', report, 'pipe']
   })
+  closeSync(report)
+  const output = readFileSync(reportPath, 'utf8')
+  if (attw.error !== undefined || !output.startsWith('{')) {
+    throw new Error(`attw did not report: ${attw.error?.message ?? attw.stderr}`)
+  }
+
+  const { analysis } = JSON.parse(output)
+  const requested = ['.', ...icons, ...native]
+  const missing = missingEntrypoints(analysis.entrypoints, requested)
+  const failures = servedProblems(analysis.problems)
+  if (missing.length > 0 || failures.length > 0) {
+    console.error(JSON.stringify({ missing, failures: failures.slice(0, 20) }, null, 2))
+    throw new Error(
+      `${failures.length} problem(s) and ${missing.length} unanalysed entry point(s) in the published types`
+    )
+  }
+  console.log(
+    `✓ ${Object.keys(analysis.entrypoints).length} entry points resolve their types under node16 (from ESM) and bundler.`
+  )
 } finally {
   rmSync(packDir, { recursive: true, force: true })
 }

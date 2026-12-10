@@ -3,8 +3,8 @@
  * Consumer load gate (zero external dependencies).
  *
  * Every other gate reads the source or the type declarations. This one packs the
- * tarball, lays it out the way npm would, and loads every subpath from it — in
- * ESM and in CommonJS — asserting each one exports exactly the names it is supposed
+ * tarball, lays it out the way npm would, and loads every subpath from it — with
+ * `import` and with `require()` of the ES module — asserting each one exports exactly the names it is supposed
  * to: the runtime, the metadata, and every icon and brand component the packed
  * `dist/metadata.json` describes (see `package-expectations.mjs`).
  *
@@ -13,8 +13,8 @@
  * empty module all pass a type check and fail here.
  *
  * Loading is not rendering, so the probes also render: a fixture icon made with the
- * packed `createIcon`, and every generated component, through `react-dom/server` in ESM
- * and in CommonJS and through the Server Components renderer under the `react-server`
+ * packed `createIcon`, and every generated component, through `react-dom/server` with both
+ * loaders and through the Server Components renderer under the `react-server`
  * condition, where React leaves out its client-only APIs. The root re-exports each icon
  * from its own subpath, so the probes require the two to be the same object: each icon
  * exists once. The assets resolve through `exports` as well: the sprite holds exactly the
@@ -66,7 +66,7 @@ const FIXTURE_MARKUP =
   'stroke-linejoin="round" focusable="false" aria-hidden="true" ' +
   'class="bx-icon bx-icon-fixture"><path d="M4 12h16"></path></svg>'
 
-/** The checks both module formats run, given `loaded`, `EXPECTED` and the render helpers. */
+/** The checks both loaders run, given `loaded`, `EXPECTED` and the render helpers. */
 const probeBody = `
 const failures = []
 for (const [subpath, names] of Object.entries(EXPECTED.exports)) {
@@ -204,11 +204,11 @@ function bundles(expected) {
       entries.push(`${subpath.slice(2)}/index`)
     }
   }
-  return entries.flatMap((entry) => [`dist/${entry}.mjs`, `dist/${entry}.cjs`])
+  return entries.map((entry) => `dist/${entry}.mjs`)
 }
 
 /**
- * Scans the built bundles, in both formats, for what would put a consumer behind a
+ * Scans the built bundles for what would put a consumer behind a
  * client boundary: a `'use client'` directive, or a React import other than
  * `createElement` in the runtime (hooks, context and the other client-only APIs all come
  * from `react`). Every other bundle imports nothing from `react`: it renders through the
@@ -219,20 +219,12 @@ function bundles(expected) {
  */
 function scanBundles(packageDir, expected) {
   const failures = []
-  const runtime = {
-    'dist/runtime/index.mjs': /^import\s+\{([^}]*)\}\s+from\s+'react';?$/gm,
-    'dist/runtime/index.cjs': /^var\s+(\w+)\s*=\s*require\('react'\);?$/gm,
-    'dist/native/runtime/index.mjs': /^import\s+\{([^}]*)\}\s+from\s+'react';?$/gm,
-    'dist/native/runtime/index.cjs': /^var\s+(\w+)\s*=\s*require\('react'\);?$/gm
-  }
-  for (const [file, pattern] of Object.entries(runtime)) {
+  const reactImport = /^import\s+\{([^}]*)\}\s+from\s+'react';?$/gm
+  for (const file of ['dist/runtime/index.mjs', 'dist/native/runtime/index.mjs']) {
     const source = readFileSync(join(packageDir, file), 'utf8')
     if (/['"]use client['"]/.test(source)) failures.push(`${file} holds a 'use client' directive`)
-    const imported = [...source.matchAll(pattern)].map((match) => match[1])
-    // ESM names what it imports; CommonJS binds the module once and reads members.
-    const names = file.endsWith('.mjs')
-      ? imported.flatMap((list) => list.split(',').map((name) => name.trim()))
-      : [...new Set([...source.matchAll(/\breact\.(\w+)/g)].map((match) => match[1]))]
+    const imported = [...source.matchAll(reactImport)].map((match) => match[1])
+    const names = imported.flatMap((list) => list.split(',').map((name) => name.trim()))
     if (imported.length !== 1 || names.join(',') !== 'createElement') {
       failures.push(`${file} imports ${JSON.stringify(names)} from react, not only createElement`)
     }
@@ -240,8 +232,7 @@ function scanBundles(packageDir, expected) {
   for (const file of bundles(expected)) {
     const source = readFileSync(join(packageDir, file), 'utf8')
     if (/['"]use client['"]/.test(source)) failures.push(`${file} holds a 'use client' directive`)
-    if (/from\s+['"]react['"]|require\(['"]react['"]\)/.test(source))
-      failures.push(`${file} imports react`)
+    if (/from\s+['"]react['"]/.test(source)) failures.push(`${file} imports react`)
     if (file.startsWith('dist/native/') && /['"]react-native(?:-svg)?['"]/.test(source)) {
       failures.push(`${file} imports react-native or react-native-svg, which only the runtime may`)
     }
@@ -262,11 +253,11 @@ const EXPECTED = ${JSON.stringify(expected)}
 const loaded = { ${subpaths.map((s, i) => `'${s}': m${i}`).join(', ')} }
 const readAsset = (file) => readFileSync(fileURLToPath(import.meta.resolve('${packageName}/' + file)), 'utf8')
 const metadataJson = JSON.parse(readAsset('metadata.json'))
-const FORMAT = 'ESM'
+const FORMAT = 'import'
 ${probeBody}`
 }
 
-function cjsProbe(expected) {
+function requireProbe(expected) {
   const subpaths = Object.keys(expected.exports)
   return `${subpaths.map((s, i) => `const m${i} = require('${specifier(s)}')`).join('\n')}
 const { readFileSync } = require('node:fs')
@@ -276,7 +267,7 @@ const metadataJson = require('${packageName}/metadata.json')
 const EXPECTED = ${JSON.stringify(expected)}
 const loaded = { ${subpaths.map((s, i) => `'${s}': m${i}`).join(', ')} }
 const readAsset = (file) => readFileSync(require.resolve('${packageName}/' + file), 'utf8')
-const FORMAT = 'CJS'
+const FORMAT = 'require()'
 ${probeBody}`
 }
 
@@ -285,7 +276,8 @@ function run(command, args, options = {}) {
 }
 
 /**
- * Resolves every native subpath from the consumer, in ESM and in CommonJS, without loading it.
+ * Resolves every native subpath from the consumer, for `import` and for `require()`, without
+ * loading it.
  * The native entries import `react-native-svg`, Flow source that Node cannot run, so this gate
  * asks the resolver where each specifier lands and reads the export names off the bundle.
  */
@@ -298,24 +290,24 @@ function checkNative(packageDir, expected) {
 const name = ${JSON.stringify(packageName)}
 console.log(JSON.stringify(subpaths.map((s) => [s, ${resolve}(name + s.slice(1))])))`
   const resolved = new Map()
-  for (const [format, resolve, file] of [
-    ['esm', 'import.meta.resolve', 'resolve-native.mjs'],
-    ['cjs', 'require.resolve', 'resolve-native.cjs']
+  for (const [loader, resolve, file] of [
+    ['import', 'import.meta.resolve', 'resolve-native.mjs'],
+    ['require', 'require.resolve', 'resolve-native.cjs']
   ]) {
     const outcome = runProbe(consumerDir, file, script(resolve))
     if (outcome.status !== 0) {
       throw new Error(
-        `resolving the native subpaths in ${format} failed (${describeFailure(outcome)})`
+        `resolving the native subpaths for ${loader} failed (${describeFailure(outcome)})`
       )
     }
     for (const [subpath, location] of JSON.parse(outcome.stdout)) {
       const path = location.startsWith('file:') ? fileURLToPath(location) : location
-      resolved.set(subpath, { ...resolved.get(subpath), [format]: path })
+      resolved.set(subpath, { ...resolved.get(subpath), [loader]: path })
     }
   }
   const declared = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')).exports
-  return nativeFailures(expected.nativeExports, Object.fromEntries(resolved), (subpath, format) =>
-    declaredFile(declared, subpath, format)
+  return nativeFailures(expected.nativeExports, Object.fromEntries(resolved), (subpath) =>
+    declaredFile(declared, subpath)
   )
 }
 
@@ -379,7 +371,7 @@ try {
     `${JSON.stringify({ name: 'consumer-runtime-check', private: true, version: '0.0.0', type: 'module' }, null, 2)}\n`
   )
   writeFileSync(join(consumerDir, 'probe.mjs'), esmProbe(expected))
-  writeFileSync(join(consumerDir, 'probe.cjs'), cjsProbe(expected))
+  writeFileSync(join(consumerDir, 'probe.cjs'), requireProbe(expected))
   writeFileSync(join(consumerDir, 'probe-rsc.mjs'), rscProbe(expected))
 
   const scanFailures = scanBundles(packageDir, expected)
@@ -396,7 +388,7 @@ try {
   if (nativeProblems.length) failed = true
   else {
     console.log(
-      `  ✓ native: ${Object.keys(expected.nativeExports).length} subpath(s) resolve in ESM and CommonJS to the declared files and export exactly their names (resolved and read from the bundle, not loaded: react-native-svg cannot run under Node)`
+      `  ✓ native: ${Object.keys(expected.nativeExports).length} subpath(s) resolve for import and require() to the declared files and export exactly their names (resolved and read from the bundle, not loaded: react-native-svg cannot run under Node)`
     )
   }
 
@@ -443,5 +435,5 @@ if (failed) {
 }
 
 console.log(
-  '✓ Every subpath loads in ESM and CommonJS, and every component renders on the server and as a Server Component.'
+  '✓ Every subpath loads with import and require(), and every component renders on the server and as a Server Component.'
 )

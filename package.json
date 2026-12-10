@@ -23,240 +23,76 @@
   ],
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
     },
     "./runtime": {
-      "import": {
-        "types": "./dist/runtime/index.d.ts",
-        "default": "./dist/runtime/index.mjs"
-      },
-      "require": {
-        "types": "./dist/runtime/index.d.cts",
-        "default": "./dist/runtime/index.cjs"
-      }
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.mjs"
     },
     "./grid": {
-      "import": {
-        "types": "./dist/grid/index.d.ts",
-        "default": "./dist/grid/index.mjs"
-      },
-      "require": {
-        "types": "./dist/grid/index.d.cts",
-        "default": "./dist/grid/index.cjs"
-      }
+      "types": "./dist/grid/index.d.ts",
+      "default": "./dist/grid/index.mjs"
     },
     "./meta": {
-      "import": {
-        "types": "./dist/meta/index.d.ts",
-        "default": "./dist/meta/index.mjs"
-      },
-      "require": {
-        "types": "./dist/meta/index.d.cts",
-        "default": "./dist/meta/index.cjs"
-      }
+      "types": "./dist/meta/index.d.ts",
+      "default": "./dist/meta/index.mjs"
     },
     "./brands": {
-      "import": {
-        "types": "./dist/brands/index.d.ts",
-        "default": "./dist/brands/index.mjs"
-      },
-      "require": {
-        "types": "./dist/brands/index.d.cts",
-        "default": "./dist/brands/index.cjs"
-      }
+      "types": "./dist/brands/index.d.ts",
+      "default": "./dist/brands/index.mjs"
     },
     "./brands/*": {
-      "import": {
-        "types": "./dist/brands/*/index.d.ts",
-        "default": "./dist/brands/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/brands/*/index.d.cts",
-        "default": "./dist/brands/*/index.cjs"
-      }
+      "types": "./dist/brands/*/index.d.ts",
+      "default": "./dist/brands/*/index.mjs"
     },
     "./flags": {
-      "import": {
-        "types": "./dist/flags/index.d.ts",
-        "default": "./dist/flags/index.mjs"
-      },
-      "require": {
-        "types": "./dist/flags/index.d.cts",
-        "default": "./dist/flags/index.cjs"
-      }
+      "types": "./dist/flags/index.d.ts",
+      "default": "./dist/flags/index.mjs"
     },
     "./flags/*": {
-      "import": {
-        "types": "./dist/flags/*/index.d.ts",
-        "default": "./dist/flags/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/flags/*/index.d.cts",
-        "default": "./dist/flags/*/index.cjs"
-      }
+      "types": "./dist/flags/*/index.d.ts",
+      "default": "./dist/flags/*/index.mjs"
     },
     "./icons/*": {
-      "import": {
-        "types": "./dist/icons/*/index.d.ts",
-        "default": "./dist/icons/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/icons/*/index.d.cts",
-        "default": "./dist/icons/*/index.cjs"
-      }
+      "types": "./dist/icons/*/index.d.ts",
+      "default": "./dist/icons/*/index.mjs"
     },
     "./native": {
-      "import": {
-        "types": "./dist/native/index.d.ts",
-        "default": "./dist/native/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/index.d.cts",
-        "default": "./dist/native/index.cjs"
-      }
+      "types": "./dist/native/index.d.ts",
+      "default": "./dist/native/index.mjs"
     },
     "./native/runtime": {
-      "import": {
-        "types": "./dist/native/runtime/index.d.ts",
-        "default": "./dist/native/runtime/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/runtime/index.d.cts",
-        "default": "./dist/native/runtime/index.cjs"
-      }
+      "types": "./dist/native/runtime/index.d.ts",
+      "default": "./dist/native/runtime/index.mjs"
     },
     "./native/brands": {
-      "import": {
-        "types": "./dist/native/brands/index.d.ts",
-        "default": "./dist/native/brands/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/brands/index.d.cts",
-        "default": "./dist/native/brands/index.cjs"
-      }
+      "types": "./dist/native/brands/index.d.ts",
+      "default": "./dist/native/brands/index.mjs"
     },
     "./native/brands/*": {
-      "import": {
-        "types": "./dist/native/brands/*/index.d.ts",
-        "default": "./dist/native/brands/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/brands/*/index.d.cts",
-        "default": "./dist/native/brands/*/index.cjs"
-      }
+      "types": "./dist/native/brands/*/index.d.ts",
+      "default": "./dist/native/brands/*/index.mjs"
     },
     "./native/flags": {
-      "import": {
-        "types": "./dist/native/flags/index.d.ts",
-        "default": "./dist/native/flags/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/flags/index.d.cts",
-        "default": "./dist/native/flags/index.cjs"
-      }
+      "types": "./dist/native/flags/index.d.ts",
+      "default": "./dist/native/flags/index.mjs"
     },
     "./native/flags/*": {
-      "import": {
-        "types": "./dist/native/flags/*/index.d.ts",
-        "default": "./dist/native/flags/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/flags/*/index.d.cts",
-        "default": "./dist/native/flags/*/index.cjs"
-      }
+      "types": "./dist/native/flags/*/index.d.ts",
+      "default": "./dist/native/flags/*/index.mjs"
     },
     "./native/icons/*": {
-      "import": {
-        "types": "./dist/native/icons/*/index.d.ts",
-        "default": "./dist/native/icons/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/native/icons/*/index.d.cts",
-        "default": "./dist/native/icons/*/index.cjs"
-      }
+      "types": "./dist/native/icons/*/index.d.ts",
+      "default": "./dist/native/icons/*/index.mjs"
     },
     "./svg/*": "./dist/svg/*",
     "./sprite.svg": "./dist/sprite.svg",
     "./metadata.json": "./dist/metadata.json",
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.cts",
-  "typesVersions": {
-    "*": {
-      "runtime": [
-        "./dist/runtime/index.d.cts",
-        "./dist/runtime/index.d.ts"
-      ],
-      "grid": [
-        "./dist/grid/index.d.cts",
-        "./dist/grid/index.d.ts"
-      ],
-      "meta": [
-        "./dist/meta/index.d.cts",
-        "./dist/meta/index.d.ts"
-      ],
-      "brands": [
-        "./dist/brands/index.d.cts",
-        "./dist/brands/index.d.ts"
-      ],
-      "brands/*": [
-        "./dist/brands/*/index.d.cts",
-        "./dist/brands/*/index.d.ts"
-      ],
-      "flags": [
-        "./dist/flags/index.d.cts",
-        "./dist/flags/index.d.ts"
-      ],
-      "flags/*": [
-        "./dist/flags/*/index.d.cts",
-        "./dist/flags/*/index.d.ts"
-      ],
-      "icons/*": [
-        "./dist/icons/*/index.d.cts",
-        "./dist/icons/*/index.d.ts"
-      ],
-      "native": [
-        "./dist/native/index.d.cts",
-        "./dist/native/index.d.ts"
-      ],
-      "native/runtime": [
-        "./dist/native/runtime/index.d.cts",
-        "./dist/native/runtime/index.d.ts"
-      ],
-      "native/brands": [
-        "./dist/native/brands/index.d.cts",
-        "./dist/native/brands/index.d.ts"
-      ],
-      "native/brands/*": [
-        "./dist/native/brands/*/index.d.cts",
-        "./dist/native/brands/*/index.d.ts"
-      ],
-      "native/flags": [
-        "./dist/native/flags/index.d.cts",
-        "./dist/native/flags/index.d.ts"
-      ],
-      "native/flags/*": [
-        "./dist/native/flags/*/index.d.cts",
-        "./dist/native/flags/*/index.d.ts"
-      ],
-      "native/icons/*": [
-        "./dist/native/icons/*/index.d.cts",
-        "./dist/native/icons/*/index.d.ts"
-      ],
-      "metadata.json": [
-        "./dist/metadata.json"
-      ]
-    }
-  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "pnpm clean && tsup && node scripts/strip-bundle-comments.mjs && node scripts/generate.mjs --static",
     "check:api": "node scripts/check-api-surface.mjs",
