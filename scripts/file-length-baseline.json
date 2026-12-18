@@ -1,1 +1,10 @@
-{ "files": {} }
+{
+  "files": {},
+  "generated": [
+    "src/brands/generated/",
+    "src/flags/generated/",
+    "src/icons/generated/",
+    "src/meta/generated/",
+    "src/native/generated/"
+  ]
+}
