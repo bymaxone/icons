@@ -12,6 +12,7 @@ import type { BrandEntry, Drawing, FlagEntry, IconEntry, IconSet } from './icon-
 import type { AliasSource, IconVariantName } from './metadata.ts'
 import { componentName, variantName } from './naming.ts'
 import type { Variant } from './naming.ts'
+import { NUMERIC_ATTRIBUTES, PLAIN_NUMBER } from './svg.ts'
 import type { DrawingElement } from './svg.ts'
 
 /** Where each generated module is written, relative to the repository root. */
@@ -91,34 +92,13 @@ const PROP_NAMES: ReadonlyMap<string, string> = new Map([
   ['stroke-linejoin', 'strokeLinejoin']
 ])
 
-/** The attributes whose value is one number; every other value is written as a string. */
-const NUMERIC_ATTRIBUTES = new Set([
-  'x',
-  'y',
-  'x1',
-  'y1',
-  'x2',
-  'y2',
-  'cx',
-  'cy',
-  'r',
-  'rx',
-  'ry',
-  'width',
-  'height',
-  'stroke-width',
-  'stroke-miterlimit',
-  'opacity'
-])
-
 /** Keeps metadata text from closing the JSDoc block it is written into. */
 export const docText = (text: string): string => text.replaceAll('*/', '*\\/')
 
 /** One attribute value as a literal: a number when it is one, a string otherwise. */
 function valueLiteral(name: string, value: string): string {
-  const number = Number(value)
-  const numeric = NUMERIC_ATTRIBUTES.has(name) && value.trim() !== '' && Number.isFinite(number)
-  return numeric ? String(number) : JSON.stringify(value)
+  const numeric = NUMERIC_ATTRIBUTES.has(name) && PLAIN_NUMBER.test(value)
+  return numeric && Number.isFinite(Number(value)) ? String(Number(value)) : JSON.stringify(value)
 }
 
 /**

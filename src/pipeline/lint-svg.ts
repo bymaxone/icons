@@ -10,7 +10,14 @@ import { geometryBounds, isInsideLiveArea, LIVE_AREA_LIMIT } from './live-area.t
 import type { SourceFile } from './sources.ts'
 import { isStrokeKind, rootAttributes, usesContours } from './svg-kind.ts'
 import type { SvgKind } from './svg-kind.ts'
-import { isSparkDot, normalizeSvg, parseSvg, svgRoot } from './svg.ts'
+import {
+  isSparkDot,
+  NUMERIC_ATTRIBUTES,
+  normalizeSvg,
+  parseSvg,
+  PLAIN_NUMBER,
+  svgRoot
+} from './svg.ts'
 import type { DrawingElement, SvgElementNode } from './svg.ts'
 
 /**
@@ -130,6 +137,19 @@ function fillMessages(elements: readonly DrawingElement[], subject: SvgSubject):
   })
 }
 
+/** Numeric geometry attributes whose text is not a plain SVG number. */
+function numberMessages(elements: readonly CheckedElement[]): string[] {
+  return elements.flatMap(({ tag, attributes, geometry }) =>
+    Object.entries(attributes)
+      .filter(([name]) => geometry.includes(name) && NUMERIC_ATTRIBUTES.has(name))
+      .filter(([, value]) => !PLAIN_NUMBER.test(value))
+      .map(
+        ([name, value]) =>
+          `<${tag}> ${name} holds "${value}": a numeric attribute is a plain SVG number`
+      )
+  )
+}
+
 /** Numbers with more than three decimals or an exponent, in every geometry attribute. */
 function precisionMessages(elements: readonly DrawingElement[]): string[] {
   return elements.flatMap(({ tag, attributes }) =>
@@ -221,6 +241,7 @@ export function lintSvg(subject: SvgSubject): SvgReport {
     ...fillMessages(elements, contour ? { ...subject, kind: 'filled' } : subject).map(
       at('svg-fill')
     ),
+    ...numberMessages(elements).map(at('svg-number')),
     ...precisionMessages(elements).map(at('svg-precision')),
     ...liveAreaMessages(elements.map(geometryOnly)).map(at('svg-live-area'))
   ]
