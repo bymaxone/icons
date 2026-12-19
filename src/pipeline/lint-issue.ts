@@ -17,6 +17,8 @@
  * - `svg-attribute`: only geometry and fill controls on drawing elements.
  * - `svg-fill`: line icons fill nothing but the spark dot; filled icons and brand marks fill
  *   with `currentColor`, apart from a multicolour mark's own colours.
+ * - `svg-number`: a numeric geometry attribute holds a plain SVG number, never `0x10`, `0b1`,
+ *   `Infinity` or a unit.
  * - `svg-precision`: numbers carry at most three decimals and no exponent.
  * - `svg-live-area`: the drawing paints something, inside the live area.
  * - `svg-size`: a country flag source holds at most 8 KiB.
@@ -38,6 +40,7 @@ export type RuleId =
   | 'svg-element'
   | 'svg-attribute'
   | 'svg-fill'
+  | 'svg-number'
   | 'svg-precision'
   | 'svg-live-area'
   | 'svg-size'

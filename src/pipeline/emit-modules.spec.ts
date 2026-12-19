@@ -128,6 +128,50 @@ describe('iconNodeLiteral', () => {
     )
   })
 
+  it.each([
+    ['1e2', 'r: 100'],
+    ['1E-2', 'r: 0.01'],
+    ['1e+2', 'r: 100'],
+    ['1e10', 'r: 10000000000'],
+    ['5.', 'r: 5'],
+    ['+3', 'r: 3']
+  ])('writes the plain number %p as a number', (value, literal) => {
+    /**
+     * Scenario: an exponent, with or without a sign and in either case, is part of the SVG
+     * number grammar, so the literal is the number the text spells.
+     */
+    expect(iconNodeLiteral([{ tag: 'circle', attributes: { r: value } }])).toBe(
+      `[["circle", { ${literal} }]]`
+    )
+  })
+
+  it.each(['1e', '1ex', '1ee5', '1e+', '1e-x'])(
+    'keeps the broken exponent %p a string',
+    (value) => {
+      /**
+       * Scenario: an exponent marker with no digits, or with something else between, is not a
+       * number in the SVG grammar, so the text stays as it is.
+       */
+      expect(iconNodeLiteral([{ tag: 'circle', attributes: { r: value } }])).toBe(
+        `[["circle", { r: ${JSON.stringify(value)} }]]`
+      )
+    }
+  )
+
+  it.each(['0x7', '0b11', '0o7', '7px', '1_0', ' 7', '7 ', '1e999'])(
+    'keeps %p a string, as the SVG grammar does not read it as a number',
+    (value) => {
+      /**
+       * Scenario: `Number()` reads these as numbers (or, for a padded value, the formatter
+       * would have trimmed it; `1e999` is a number in the grammar but not a finite one), but SVG does not, so the literal keeps the text instead of
+       * drawing a shape the source SVG does not.
+       */
+      expect(iconNodeLiteral([{ tag: 'circle', attributes: { r: value } }])).toBe(
+        `[["circle", { r: ${JSON.stringify(value)} }]]`
+      )
+    }
+  )
+
   it('writes an empty drawing as an empty list', () => {
     /**
      * Scenario: nothing is invented for an element list with no element.

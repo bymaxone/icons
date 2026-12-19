@@ -12,6 +12,36 @@ import { normalizeFlag } from './svg-flag.ts'
 import { isStrokeKind, rootAttributes, usesContours } from './svg-kind.ts'
 import type { SvgKind } from './svg-kind.ts'
 
+/**
+ * The attributes whose value is one number. The emitter writes each as a number literal when
+ * its text is a plain SVG number, and the lint refuses any other text in a drawing.
+ */
+export const NUMERIC_ATTRIBUTES: ReadonlySet<string> = new Set([
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'width',
+  'height',
+  'stroke-width',
+  'stroke-miterlimit',
+  'opacity'
+])
+
+/**
+ * One number as the SVG grammar writes it: an optional sign, digits with an optional point,
+ * an optional exponent, and nothing else. `Number()` also reads `0x10`, `0b1`, `0o7` and
+ * `Infinity`, which SVG does not, so a value is a number only when it matches this.
+ */
+export const PLAIN_NUMBER = /^[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?$/
+
 /** An element of a parsed SVG, with its attributes as written. */
 export interface SvgElementNode {
   readonly type: 'element'

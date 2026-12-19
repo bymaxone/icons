@@ -9,17 +9,14 @@ take vulnerability reports seriously and triage them ahead of feature work.
 
 ## Supported versions
 
-The package has not published a release yet; the first published version will be
-`1.0.0`. From then on, security patches are issued only for the latest minor
-release.
+Security fixes are issued only for the latest minor release, which is `1.1.x`.
 
-| Version | Status                                      |
-| ------- | ------------------------------------------- |
-| `1.x`   | Latest minor receives security fixes        |
-| `< 1.0` | Never published; development snapshots only |
+| Version | Status                               |
+| ------- | ------------------------------------ |
+| `1.1.x` | Latest minor receives security fixes |
+| `< 1.1` | No fixes and no backports            |
 
-Earlier minors receive no fixes and no backports. If you are on one, upgrade to the
-latest `1.x` release.
+If you are on an earlier minor, upgrade to the latest `1.1.x` release.
 
 ## Reporting a vulnerability
 
@@ -41,8 +38,7 @@ A useful report contains:
 
 - A clear description of the vulnerability and its impact (confidentiality,
   integrity, availability)
-- Step-by-step reproduction against the latest release, or against `main` before
-  the first release
+- Step-by-step reproduction against the latest release
 - The affected output: a subpath (`.` or `./meta`), a raw SVG file, the sprite or
   the merged metadata file
 - A suggested fix or mitigation, if you have one

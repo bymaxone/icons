@@ -462,6 +462,72 @@ describe('lintSvg: svg-precision', () => {
   })
 })
 
+describe('lintSvg: svg-number', () => {
+  it.each([
+    ['0x7', 'r'],
+    ['0b11', 'r'],
+    ['0o7', 'r'],
+    ['Infinity', 'r'],
+    ['7px', 'r'],
+    ['50%', 'r'],
+    ['', 'r'],
+    [' 7', 'r'],
+    ['1_0', 'r'],
+    ['1e', 'r'],
+    ['1ex', 'r'],
+    ['1ee5', 'r']
+  ])('reports %p in %s', (value, name) => {
+    /**
+     * Scenario: a numeric geometry attribute holds a value the SVG number grammar does not
+     * read the way `Number()` does (hexadecimal, binary, octal, a word, a unit, blank), so
+     * the file would draw one thing in a renderer and another in the generated component.
+     */
+    const body = `<circle cx="12" cy="12" ${name}="${value}"/>`
+    expect(messages(raw(body), 'svg-number')).toStrictEqual([
+      `<circle> ${name} holds "${value}": a numeric attribute is a plain SVG number`
+    ])
+  })
+
+  it('names every offending attribute of every element', () => {
+    /**
+     * Scenario: two elements each carry a bad value; each attribute is reported on its own
+     * so the author fixes them in one pass.
+     */
+    const body =
+      '<line x1="0x4" y1="4" x2="20" y2="0b1"/><rect x="4" y="4" width="8" height="1_0"/>'
+    expect(messages(raw(body), 'svg-number')).toStrictEqual([
+      '<line> x1 holds "0x4": a numeric attribute is a plain SVG number',
+      '<line> y2 holds "0b1": a numeric attribute is a plain SVG number',
+      '<rect> height holds "1_0": a numeric attribute is a plain SVG number'
+    ])
+  })
+
+  it('accepts plain numbers: integers, decimals, a leading or trailing point, signs and exponents', () => {
+    /**
+     * Scenario: 12, 7.25, .5, 5., -3 and +3 are all numbers in the SVG grammar.
+     */
+    const body =
+      '<circle cx="12" cy=".5" r="7.25"/><line x1="5." y1="-3" x2="+3" y2="4"/>' +
+      '<rect x="1e2" y="1E-2" width="1e+2" height="1e10"/>'
+    expect(messages(raw(body), 'svg-number')).toStrictEqual([])
+  })
+
+  it('does not judge path data, point lists or colours as one number', () => {
+    /**
+     * Scenario: `d`, `points` and `fill` hold more than one number or a colour; the
+     * precision rule reads their numbers, and this rule leaves them alone.
+     */
+    expect(
+      messages(
+        raw('<path d="M4 4h4" fill="#1e5a3c"/><polygon points="1,1 2,2 3,1"/>'),
+        'svg-number',
+        'brands',
+        true
+      )
+    ).toStrictEqual([])
+  })
+})
+
 describe('lintSvg: svg-live-area', () => {
   it('reports a geometry outside the 21 x 21 limit, with both boxes', () => {
     /**
