@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { BRAND_NAMES, FLAG_NAMES, ICON_NAMES } from '@bymax-one/icons/meta'
 
 import { parseSvg, svgRoot } from './pipeline/svg.ts'
+import { normalizeFlag } from './pipeline/svg-flag.ts'
 import type { SvgElementNode } from './pipeline/svg.ts'
 
 jest.mock('@bymax-one/icons/runtime', () => ({
@@ -124,34 +125,23 @@ describe('component literals against their source SVG', () => {
     expect(failures).toStrictEqual([])
   })
 
-  it('draws every flag with the values its SVG holds, on its own view box', () => {
+  it('draws every flag element by element as its flattened SVG does, on its own view box', () => {
     /**
-     * Scenario: a flag flattens the groups of its source, so each literal attribute is
-     * compared with the values of that attribute anywhere in the SVG: a number only where the
-     * SVG holds a plain number of that value, a string only where the SVG holds that text.
+     * Scenario: a flag source nests its shapes in groups, and the generator moves the group
+     * attributes onto the shapes. The flattened SVG, the form `dist/svg` ships, is read back
+     * and each flag's component must match it as the icons do: the same elements in the same
+     * order, the same attributes on each, a number only where the text is a plain number of
+     * that value.
      */
     const failures: string[] = []
     for (const name of FLAG_NAMES as readonly string[]) {
-      const root = rootOf('flags', name) as SvgElementNode
+      const source = readFileSync(join(ICONS, 'flags', `${name}.svg`), 'utf8')
+      const root = svgRoot(parseSvg(normalizeFlag(source))) as SvgElementNode
       const [flag] = recordedOf(
         require(`@bymax-one/icons/flags/${name}`) as Record<string, unknown>
       )
-      const texts = new Map<string, string[]>()
-      const collect = (element: SvgElementNode): void => {
-        for (const [attribute, text] of Object.entries(element.attributes)) {
-          texts.set(prop(attribute), [...(texts.get(prop(attribute)) ?? []), text])
-        }
-        elementsOf(element).forEach(collect)
-      }
-      collect(root)
       if (flag?.viewBox !== root.attributes['viewBox']) failures.push(`${name}: view box`)
-      for (const [, attributes] of flag?.node ?? []) {
-        for (const [attribute, literal] of Object.entries(attributes)) {
-          if (!(texts.get(attribute) ?? []).some((text) => sameValue(literal, text))) {
-            failures.push(`${name}: ${attribute}=${String(literal)} is no value of the SVG`)
-          }
-        }
-      }
+      failures.push(...differences(flag?.node ?? [], root).map((line) => `${name}: ${line}`))
     }
     expect(failures).toStrictEqual([])
   })
