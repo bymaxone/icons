@@ -28,6 +28,13 @@ allowBuilds:
 # already satisfies the range alone. So an entry here is never evidence of
 # anything; read the resolved version in pnpm-lock.yaml.
 overrides:
+  # GHSA-wp8c-jm64-5g84 (CVSS 8.7): parse5 >=7.0.0 <8.1.1 can be driven into a denial of
+  # service by crafted markup. Reached only through jsdom 26, which jest-environment-jsdom
+  # 30.5.2 pins; no release of either parent accepts parse5 ^8.1.1, so the floor is set here.
+  # Chain: jest-environment-jsdom 30.5.2 -> jsdom 26.1.0 -> parse5 ^7.2.1. Development-scoped:
+  # jsdom runs only in the React specs and is never in the package. Remove this entry once a
+  # jest-environment-jsdom release depends on a jsdom whose parse5 range starts at 8.1.1.
+  'parse5@7': '^8.1.1'
   # GHSA-5p4m-2wfm-xmqj (CVSS 7.5): quadratic CPU while resolving !!omap.
   # Transitive and build-time only; patched rather than ignored, because a
   # scanner told to skip dev dependencies stays blind after this one is gone.
