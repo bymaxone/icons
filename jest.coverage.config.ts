@@ -18,6 +18,13 @@ process.env.NO_COLOR = '1'
  * development should still prefer the faster `pnpm test:cov`, which only
  * runs the unit suite via `jest.config.ts`.
  */
+// Dependencies that ship only ES modules, which this CommonJS runtime cannot require, so Jest
+// transpiles them: css-what, and the DOM packages css-select reads through svgo. The major is
+// named so that the CommonJS majors of domhandler and domelementtype stay untouched.
+const ESM_ONLY_PNPM =
+  'css-what|domutils@4|dom-serializer@3|domhandler@6|domelementtype@3|entities@9'
+const ESM_ONLY_PACKAGE = 'css-what|domutils|dom-serializer|domhandler|domelementtype|entities'
+
 const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
@@ -62,11 +69,13 @@ const config: Config = {
         tsconfig: '<rootDir>/tsconfig.jest.json'
       }
     ],
-    // css-what, reached through svgo, ships only ES modules, which this CommonJS runtime
-    // cannot require. It is the one dependency transpiled.
-    '/css-what/.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true }, diagnostics: false }]
+    // The ES-module-only dependencies named above are the ones transpiled.
+    [`\\.pnpm/(${ESM_ONLY_PNPM})[^/]*/.+\\.js$`]: [
+      'ts-jest',
+      { tsconfig: { allowJs: true }, diagnostics: false }
+    ]
   },
-  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/css-what@|css-what/)'],
+  transformIgnorePatterns: [`/node_modules/(?!\\.pnpm/(${ESM_ONLY_PNPM})|(${ESM_ONLY_PACKAGE})/)`],
   collectCoverageFrom: [
     'src/**/*.ts',
     'src/**/*.tsx',
