@@ -50,7 +50,6 @@ overrides:
   'js-yaml@3': '^3.15.2'
   'js-yaml@4': '^4.3.2'
   'brace-expansion@2': '^2.1.7'
-  'brace-expansion@5': '^5.0.12'
   # GHSA-3g3m-2fjr-6pw4: glob >=9.0.0 <14.0.2 lets an aborted search keep walking the file
   # system. Reached only through test tooling (test-exclude, jest); 14.0.2 is the first
   # release without it.
@@ -89,10 +88,12 @@ overrides:
   # GHSA-cf2h-pxjq-68xw (high, quadratic compile time in 11.0.0 to 11.0.6),
   # GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (moderate), all fixed in 11.0.8.
   # GHSA-3924-r96c-gp9w (low) is fixed in 11.0.10.
-  # The floor sits at 11.0.10 so that no range admits a release inside an advisory.
-  'minimatch@9': '^11.0.10'
-  'minimatch@10': '^11.0.10'
-  'minimatch@11': '^11.0.10'
+  # GHSA-p9q2-3w37-w9wr (moderate, CVSS 5.9): compile-time CPU denial of service in
+  # 11.0.0 to 11.0.24, fixed in 11.0.25.
+  # The floor sits at 11.0.25 so that no range admits a release inside an advisory.
+  'minimatch@9': '^11.0.25'
+  'minimatch@10': '^11.0.25'
+  'minimatch@11': '^11.0.25'
   # GHSA-ghv9-86vm-4v8m (critical): command injection on Windows when spawning
   # batch files, fixed in 7.1.0. Reached through eslint and the React Native CLI
   # plugin, so development-scoped.
