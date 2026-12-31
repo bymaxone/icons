@@ -44,9 +44,12 @@ overrides:
   # the package. Remove this entry once the lockfile resolves parse5 >=8.1.1 without it, that
   # is, once jest-environment-jsdom depends on a jsdom whose parse5 range starts at 8.1.1.
   'parse5@7': '^8.1.1'
-  # GHSA-5p4m-2wfm-xmqj (CVSS 7.5): quadratic CPU while resolving !!omap.
-  # Transitive and build-time only; patched rather than ignored, because a
-  # scanner told to skip dev dependencies stays blind after this one is gone.
+  # GHSA-5p4m-2wfm-xmqj (CVSS 7.5, quadratic CPU while resolving !!omap; fixed in 3.15.1 and
+  # 4.3.1) and GHSA-2xrw-5p2q-h55j (high, uncontrolled resource consumption; first fixed in
+  # 3.15.3 and 4.3.3, which is why the floors sit there). js-yaml 3 comes through
+  # @istanbuljs/load-nyc-config (babel-plugin-istanbul, under jest), js-yaml 4 through
+  # cosmiconfig (commitlint). Both are development tooling and never in the package. Remove
+  # each entry once its parent asks for a js-yaml range that starts at the floor.
   'js-yaml@3': '^3.15.3'
   'js-yaml@4': '^4.3.3'
   'brace-expansion@2': '^2.1.7'
